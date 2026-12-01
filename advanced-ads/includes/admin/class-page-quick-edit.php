@@ -38,36 +38,44 @@ class Page_Quick_Edit implements Integration_Interface {
 	 * @return void
 	 */
 	public function save_bulk_edit_fields() {
-		// Not bulk edit, not post/page or not enough permissions.
+		if ( ! wp_verify_nonce( sanitize_text_field( Params::request( '_wpnonce', '', FILTER_SANITIZE_FULL_SPECIAL_CHARS ) ), 'bulk-posts' ) ) {
+			return;
+		}
+
+		// Not post/page or not enough permissions.
 		if (
-			! wp_verify_nonce( sanitize_key( Params::request( '_wpnonce', '', FILTER_SANITIZE_FULL_SPECIAL_CHARS ) ), 'bulk-posts' )
-			|| ! in_array( sanitize_key( Params::request( 'post_type' ) ), [ 'post', 'page' ], true )
+			! in_array( sanitize_key( Params::request( 'post_type' ) ), [ 'post', 'page' ], true )
 			|| ! current_user_can( 'edit_posts' )
 		) {
 			return;
 		}
-		$disable_ads         = Params::request( 'advads_disable_ads', '', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-		$disable_the_content = Params::request( 'advads_disable_the_content', '', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
+		$disable_ads = Params::request( 'advads_disable_ads', '', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
 
-		if ( empty( $disable_ads ) && empty( $disable_the_content ) ) {
+		/**
+		 * Whether Pro (or another add-on) has bulk-edit fields to save even when free's field is empty.
+		 *
+		 * @param bool $has_changes Whether additional bulk fields were submitted.
+		 */
+		$has_addon_changes = (bool) apply_filters( 'advanced-ads-post-bulk-edit-has-changes', false );
+
+		if ( empty( $disable_ads ) && ! $has_addon_changes ) {
 			return;
 		}
 
-		$ids = Params::request( 'post', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+		$ids = array_filter( (array) Params::request( 'post', [], FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY ) );
 
-		$this->update_bulk_ad_settings_for_posts( $ids, $disable_ads, $disable_the_content );
+		$this->update_bulk_ad_settings_for_posts( $ids, $disable_ads );
 	}
 
 	/**
 	 * Update ad settings meta for bulk-edited posts.
 	 *
-	 * @param array<int|string> $ids                 Post IDs from the bulk edit form.
-	 * @param string            $disable_ads         Disable ads field value.
-	 * @param string            $disable_the_content Disable the content field value.
+	 * @param array<int|string> $ids         Post IDs from the bulk edit form.
+	 * @param string            $disable_ads Disable ads field value.
 	 *
 	 * @return void
 	 */
-	private function update_bulk_ad_settings_for_posts( array $ids, string $disable_ads, string $disable_the_content ): void {
+	private function update_bulk_ad_settings_for_posts( array $ids, string $disable_ads ): void {
 		foreach ( $ids as $id ) {
 			$post_id = (int) $id;
 			if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) ) {
@@ -86,9 +94,15 @@ class Page_Quick_Edit implements Integration_Interface {
 			if ( ! empty( $disable_ads ) ) {
 				$meta['disable_ads'] = Formatting::string_to_bool( $disable_ads ) ? 1 : 0;
 			}
-			if ( ! empty( $disable_the_content ) ) {
-				$meta['disable_the_content'] = Formatting::string_to_bool( $disable_the_content ) ? 1 : 0;
-			}
+
+			/**
+			 * Filters ad settings meta during bulk edit so Pro can merge its own keys.
+			 *
+			 * @param array<string, mixed> $meta    Current meta being built.
+			 * @param int                  $post_id Post ID.
+			 */
+			$meta = apply_filters( 'advanced-ads-post-bulk-edit-meta', $meta, $post_id );
+
 			update_post_meta( $post_id, '_advads_ad_settings', $meta );
 		}
 	}
@@ -116,11 +130,11 @@ class Page_Quick_Edit implements Integration_Interface {
 	 * @return void
 	 */
 	public function save_quick_edit_fields( $post_id ) {
-		// Not inline edit, or no permission.
-		if (
-			! wp_verify_nonce( sanitize_key( Params::post( '_inline_edit' ) ), 'inlineeditnonce' ) ||
-			! current_user_can( 'edit_post', $post_id )
-		) {
+		if ( ! wp_verify_nonce( sanitize_text_field( Params::post( '_inline_edit' ) ), 'inlineeditnonce' ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
 
@@ -133,9 +147,14 @@ class Page_Quick_Edit implements Integration_Interface {
 		}
 
 		$meta = [ 'disable_ads' => Params::post( 'advads-disable-ads', 0, FILTER_VALIDATE_INT ) ];
-		if ( defined( 'AAP_VERSION' ) ) {
-			$meta['disable_the_content'] = Params::post( 'advads-disable-the-content', 0 );
-		}
+
+		/**
+		 * Filters ad settings meta during quick edit so Pro can merge its own keys.
+		 *
+		 * @param array<string, mixed> $meta    Current meta being built.
+		 * @param int                  $post_id Post ID.
+		 */
+		$meta = apply_filters( 'advanced-ads-post-quick-edit-meta', $meta, $post_id );
 
 		$existing = get_post_meta( $post_id, '_advads_ad_settings', true );
 		if ( ! is_array( $existing ) ) {

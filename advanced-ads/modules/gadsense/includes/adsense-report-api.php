@@ -9,6 +9,8 @@
 
 use AdvancedAds\Modules\AdSense\Utils;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Retrieve report data from Google.
  */

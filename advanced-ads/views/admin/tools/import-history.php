@@ -9,6 +9,8 @@
  * phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $history = get_option( '_advads_importer_history', [] );
 if ( empty( $history ) ) {
 	return;
@@ -45,10 +47,10 @@ if ( empty( $history ) ) {
 				);
 				?>
 			<tr>
-				<td><?php echo $importer->get_title(); ?></td>
-				<td><?php echo $session['session_key']; ?></td>
-				<td><?php echo $session['count']; ?></td>
-				<td><?php echo wp_date( get_option( 'date_format' ), $session['created_at'] ); ?></td>
+				<td><?php echo esc_html( $importer->get_title() ); ?></td>
+				<td><?php echo esc_html( $session['session_key'] ); ?></td>
+				<td><?php echo esc_html( $session['count'] ); ?></td>
+				<td><?php echo esc_html( wp_date( get_option( 'date_format' ), $session['created_at'] ) ); ?></td>
 				<td>
 					<a href="<?php echo esc_url( $delete_link ); ?>" class="button-link !text-red-500">Rollback Changes</a>
 				</td>

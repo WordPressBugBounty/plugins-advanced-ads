@@ -11,6 +11,8 @@
 
 use AdvancedAds\Abstracts\Placement;
 
+defined( 'ABSPATH' ) || exit;
+
 $type_object = $placement->get_type_object();
 ?>
 <div class="advads-table-name">

@@ -9,13 +9,14 @@
  * @var object $labels Post type labels.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <p>
 	<?php
 	printf(
 		/* translators: %s post type plural name */
 		esc_html__( 'Ads are disabled for all %s', 'advanced-ads' ),
-		$labels->name // phpcs:ignore
+		esc_html( $labels->name )
 	);
 	?>
 </p>

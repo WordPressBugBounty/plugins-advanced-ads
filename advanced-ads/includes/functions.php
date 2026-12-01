@@ -9,6 +9,8 @@
 
 use AdvancedAds\Framework\Utilities\Params;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Returns the default arguments for an entity.
  *
@@ -50,7 +52,7 @@ function wp_advads_set_additional_args( $entity, $args ): void {
  *
  * @return bool|string IP address or false if not found
  */
-function get_user_ip_address() {
+function advads_get_user_ip_address() {
 	// phpcs:disable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- NO NEED TO SANITIZE HEADERS
 
 	// Define the list of IP headers in the order of priority.
@@ -93,18 +95,11 @@ function get_user_ip_address() {
 
 /**
  * Returns an empty array if the value is null.
+ *
+ * @param mixed $value The value to check.
+ *
+ * @return array
  */
-if ( ! function_exists( '__return_array_if_null' ) ) {
-	// phpcs:disable
-	/**
-	 * Returns an empty array if the value is null.
-	 *
-	 * @param mixed $value The value to check.
-	 *
-	 * @return array<string, mixed>
-	 */
-	function __return_array_if_null( $value ): array {
-		return $value ?? [];
-	}
-	// phpcs:enable
+function advads_return_array_if_null( $value ): array {
+	return $value ?? [];
 }

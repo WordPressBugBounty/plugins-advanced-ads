@@ -8,6 +8,8 @@
 
 use AdvancedAds\Admin\Upsell;
 
+defined( 'ABSPATH' ) || exit;
+
 $pro_placements = [
 	// ad injection on random position.
 	'post_content_random' => [

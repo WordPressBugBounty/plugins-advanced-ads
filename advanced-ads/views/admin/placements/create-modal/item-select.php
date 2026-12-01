@@ -6,6 +6,8 @@
  * @author  Advanced Ads <info@wpadvancedads.com>
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $placement_type = wp_advads_get_placement_type( 'default' );
 ?>
 <select id="advads-placement-item" name="advads[placement][item]" class="advads-placement-item-select">

@@ -7,6 +7,8 @@ use AdvancedAds\Utilities\Conditional;
 use AdvancedAds\Utilities\Data;
 use AdvancedAds\Utilities\Validation;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class Advanced_Ads_Frontend_Checks
  *
@@ -100,8 +102,14 @@ class Advanced_Ads_Frontend_Checks {
 			return;
 		}
 
-		// we don’t have our own script, so we attach this information to jquery.
-		wp_localize_script( 'jquery', 'advads_frontend_checks', [ 'ajax_url' => admin_url( 'admin-ajax.php' ) ] );
+		// Own handle (src false) so we do not localize onto core's jquery.
+		wp_register_script( 'advanced-ads-frontend-checks', false, [ 'jquery' ], ADVADS_VERSION, true );
+		wp_enqueue_script( 'advanced-ads-frontend-checks' );
+		wp_localize_script(
+			'advanced-ads-frontend-checks',
+			'advads_frontend_checks',
+			[ 'ajax_url' => admin_url( 'admin-ajax.php' ) ]
+		);
 	}
 
 	/**
@@ -298,7 +306,7 @@ class Advanced_Ads_Frontend_Checks {
 				),
 			];
 		} elseif ( 'ip-address' === $disabled_reason ) {
-			$user_ip = get_user_ip_address();
+			$user_ip = advads_get_user_ip_address();
 			$nodes[] = [
 				'type' => 1,
 				'data' => array_merge(
@@ -776,7 +784,7 @@ class Advanced_Ads_Frontend_Checks {
 						action: 'advads-ad-health-notice-push',
 						key: key,
 						attr: attr,
-						nonce: '<?php echo wp_create_nonce('advanced-ads-ad-health-ajax-nonce'); ?>'
+						nonce: '<?php echo esc_js( wp_create_nonce( 'advanced-ads-ad-health-ajax-nonce' ) ); ?>'
 					};
 					// send query
 					// update notices and cookie
@@ -826,14 +834,14 @@ class Advanced_Ads_Frontend_Checks {
 				};
 
 				function getAdWrappers() {
-					return document.querySelectorAll(".<?php echo wp_advads()->get_frontend_prefix(); ?>highlight-wrapper, .google-auto-placed");
+					return document.querySelectorAll(".<?php echo esc_js( wp_advads()->get_frontend_prefix() ); ?>highlight-wrapper, .google-auto-placed");
 				}
 
 				// highlight ads that use Advanced Ads placements or AdSense Auto ads
 				function highlightAds() {
 					/**
 					 * Selectors:
-					 * Placement container: ".<?php echo wp_advads()->get_frontend_prefix(); ?>highlight-wrapper, .google-auto-placed"
+					 * Placement container: ".<?php echo esc_js( wp_advads()->get_frontend_prefix() ); ?>highlight-wrapper, .google-auto-placed"
 					 * AdSense Auto ads: 'google-auto-placed'
 					 */
 					try {

@@ -11,6 +11,8 @@
 
 use AdvancedAds\Abstracts\Placement;
 
+defined( 'ABSPATH' ) || exit;
+
 $display_conditions = Advanced_Ads_Display_Conditions::get_instance();
 $visitor_conditions = Advanced_Ads_Visitor_Conditions::get_instance();
 ?>

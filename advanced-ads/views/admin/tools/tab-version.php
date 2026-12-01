@@ -9,6 +9,8 @@
 
 use AdvancedAds\Updater\Rollback;
 
+defined( 'ABSPATH' ) || exit;
+
 $versions = get_transient( Rollback::VERSIONS_TRANSIENT );
 ?>
 <div class="wp-header-end hidden"></div>

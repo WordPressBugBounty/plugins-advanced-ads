@@ -7,8 +7,7 @@
  * @since   2.0
  */
 
-use AdvancedAds\Admin\Upsell;
-
+defined( 'ABSPATH' ) || exit;
 ?>
 <fieldset class="inline-edit-col-right">
 	<table class="advads-bulk-edit-fields">
@@ -25,23 +24,11 @@ use AdvancedAds\Admin\Upsell;
 				</label>
 			</td>
 		</tr>
-			<tr>
-				<td>
-					<span class="title"><?php esc_html_e( 'Disable injection into the content', 'advanced-ads' ); ?></span></td>
-				<td>
-					<label>
-						<select name="advads_disable_the_content" <?php echo defined( 'AAP_VERSION' ) ? null : 'disabled'; ?>>
-							<option value="">— <?php esc_html_e( 'No Change', 'advanced-ads' ); ?> —</option>
-							<option value="on"><?php esc_html_e( 'Disable', 'advanced-ads' ); ?></option>
-							<option value="off"><?php esc_html_e( 'Allow', 'advanced-ads' ); ?></option>
-						</select>
-						<?php
-						if ( ! defined( 'AAP_VERSION' ) ) {
-							Upsell::upgrade_link( '', 'https://wpadvancedads.com/advanced-ads-pro/', 'upgrade-pro-disable-post-quick-edit' );
-						}
-						?>
-					</label>
-				</td>
-			</tr>
+		<?php
+		/**
+		 * Fires after free bulk-edit rows so Pro can add its own.
+		 */
+		do_action( 'advanced-ads-post-bulk-edit-fields' );
+		?>
 	</table>
 </fieldset>

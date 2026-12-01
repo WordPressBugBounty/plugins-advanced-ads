@@ -106,7 +106,14 @@ class Utilities implements Routes_Interface {
 			return rest_ensure_response( $cache );
 		}
 
-		$response = wp_remote_get( 'https://wpadvancedads.com/wp-json/wp/v2' . $endpoint );
+		// Custom User-Agent: core's default one would send the site URL.
+		$response = wp_remote_get(
+			'https://wpadvancedads.com/wp-json/wp/v2' . $endpoint,
+			[
+				'timeout'    => 10,
+				'user-agent' => 'AdvancedAds/' . ADVADS_VERSION,
+			]
+		);
 		if ( is_wp_error( $response ) ) {
 			return rest_ensure_response( [] );
 		}

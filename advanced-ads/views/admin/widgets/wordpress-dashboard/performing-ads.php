@@ -5,6 +5,8 @@
  * @package AdvancedAds
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $periods = [
 	'today'     => __( 'today', 'advanced-ads' ),
 	'yesterday' => __( 'yesterday', 'advanced-ads' ),
@@ -47,11 +49,6 @@ $periods = [
 	<?php if ( ! defined( 'AAT_FILE' ) ) : ?>
 		<p>
 			<?php esc_html_e( 'No tracking add-on installed.', 'advanced-ads' ); ?>
-		</p>
-		<p>
-			<a class="go-pro" href="https://wpadvancedads.com/pricing/?utm_source=advanced-ads&utm_medium=link&utm_campaign=dashboard" target="_blank">
-				<?php esc_html_e( 'Advanced Ads All Access includes the Tracking add-on', 'advanced-ads' ); ?><span aria-hidden="true" class="dashicons dashicons-external"></span>
-			</a>
 		</p>
 	<?php endif; ?>
 

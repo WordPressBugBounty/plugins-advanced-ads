@@ -11,6 +11,8 @@
 
 use AdvancedAds\Abstracts\Ad;
 
+defined( 'ABSPATH' ) || exit;
+
 $display_conditions           = $ad->get_display_conditions();
 $visitor_conditions           = $ad->get_visitor_conditions();
 $display_conditions_available = empty( $display_conditions );

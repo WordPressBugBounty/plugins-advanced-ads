@@ -10,6 +10,7 @@
  * @var string $modified_date ad modified date.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-ad-list-date">
 	<?php if ( $modified_date === $published_date ) : ?>

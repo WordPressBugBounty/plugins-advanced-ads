@@ -9,6 +9,8 @@
 
 use AdvancedAds\Admin\System_Info;
 
+defined( 'ABSPATH' ) || exit;
+
 $system_info = new System_Info();
 ?>
 <div class="advads-system-information">

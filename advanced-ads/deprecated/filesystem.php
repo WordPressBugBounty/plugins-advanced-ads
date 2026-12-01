@@ -1,5 +1,7 @@
 <?php // phpcs:ignoreFile
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * @since 1.7.17
  * @deprecated 2.0.27 Kept for released Tracking versions that still call it.

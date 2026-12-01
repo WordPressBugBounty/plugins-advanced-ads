@@ -107,7 +107,7 @@ export default function Step2() {
 					type: 'POST',
 					url: ajaxurl,
 					data: {
-						action: 'pubguru_connect',
+						action: 'advads_pubguru_connect',
 						nonce: advancedAds.oneclick.security,
 						testDomain: domain,
 					},

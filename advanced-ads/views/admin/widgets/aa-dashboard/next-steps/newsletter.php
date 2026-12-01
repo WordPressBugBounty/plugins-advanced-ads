@@ -7,6 +7,7 @@
 
 use AdvancedAds\Utilities\Conditional;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="section-title !mt-0">
 	<h3><?php esc_html_e( 'Newsletter & Email Courses', 'advanced-ads' ); ?></h3>
@@ -59,12 +60,18 @@ use AdvancedAds\Utilities\Conditional;
 		</div>
 		<?php endif; ?>
 		<?php
-		if ( Conditional::user_can_subscribe( 'nl_first_steps' ) && Conditional::user_can_subscribe( 'nl_adsense' ) ) :
+		if ( Conditional::user_can_subscribe( 'nl_free_addons' ) ) :
 			?>
 		<div>
-			<input type="checkbox" id="advads-dashboard-subscribe-periodic-expert" checked disabled/>
-			<label for="advads-dashboard-subscribe-periodic-expert">
-				<?php esc_html_e( 'Periodic expert tutorials', 'advanced-ads' ); ?>
+			<input type="checkbox" name="advads-multiple-subscribe" id="advads-dashboard-subscribe-free-addons" value="nl_free_addons" />
+			<label for="advads-dashboard-subscribe-free-addons">
+				<?php
+				printf(
+					/* translators: %s is '2 free add-ons' in bold. */
+					esc_html__( 'Newsletter with %s', 'advanced-ads' ),
+					'<strong>' . esc_html__( '2 free add-ons', 'advanced-ads' ) . '</strong>'
+				);
+				?>
 			</label>
 		</div>
 		<?php endif; ?>

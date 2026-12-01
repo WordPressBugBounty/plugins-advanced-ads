@@ -241,7 +241,7 @@ class Ad_Display_Condition {
 				? explode( "\n", $options['hide-for-ip-address']['ips'] )
 				: [];
 			$ip_addresses = array_map( 'trim', $ip_addresses );
-			$user_ip      = get_user_ip_address();
+			$user_ip      = advads_get_user_ip_address();
 
 			if ( $user_ip && ! empty( $ip_addresses ) && in_array( $user_ip, $ip_addresses, true ) ) {
 				$this->disable_ads( 'ip-address' );

@@ -11,6 +11,7 @@
  * @var string   $content_after  HTML to load after the schedule content.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <fieldset class="inline-edit-col-left">
 	<div class="inline-edit-col <?php echo esc_attr( $html_classes ); ?>">

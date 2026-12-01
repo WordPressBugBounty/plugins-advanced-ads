@@ -1,10 +1,14 @@
 <?php // phpcs:ignoreFile
 
+use AdvancedAds\Constants;
 use AdvancedAds\Framework\Utilities\Params;
 use AdvancedAds\Modules\AdSense\Utils;
 use AdvancedAds\Modules\AdsTxt\Utils as Ads_Txt_Utils;
 use AdvancedAds\Utilities\Conditional;
+use AdvancedAds\Utilities\Sanitize;
 use AdvancedAds\Modules\AdSense\Types\Ad_Adsense;
+
+defined( 'ABSPATH' ) || exit;
 
 /**
  * AdSense Management API class.
@@ -122,7 +126,6 @@ class Advanced_Ads_AdSense_MAPI {
 		];
 
 		add_action( 'wp_loaded', [ $this, 'update_ad_health_notices' ] );
-		add_filter( 'advanced-ads-support-messages', [ 'Advanced_Ads_AdSense_MAPI', 'adsense_warnings_check' ] );
 	}
 
 	/**
@@ -674,7 +677,7 @@ class Advanced_Ads_AdSense_MAPI {
 	 * @return void
 	 */
 	public function ajax_revoke_tokken() {
-		$nonce = Params::post( 'nonce', '' );
+		$nonce = sanitize_text_field( Params::post( 'nonce', '' ) );
 
 		if ( ! Conditional::user_can( 'advanced_ads_manage_options' ) ) {
 			wp_send_json_error( __( 'You are not allowed to do this.', 'advanced-ads' ), 403 );
@@ -690,7 +693,7 @@ class Advanced_Ads_AdSense_MAPI {
 
 		$adsense_id = sanitize_text_field( wp_unslash( (string) Params::post( 'adsenseId', '' ) ) );
 		if ( '' === $adsense_id ) {
-			$gadsense   = get_option( GADSENSE_OPT_NAME, [] );
+			$gadsense   = get_option( Constants::OPTION_ADSENSE, [] );
 			$adsense_id = trim( (string) ( is_array( $gadsense ) ? ( $gadsense['adsense-id'] ?? '' ) : '' ) );
 		}
 
@@ -723,10 +726,10 @@ class Advanced_Ads_AdSense_MAPI {
 		unset( $options['accounts'][ $adsense_id ] );
 		update_option( self::OPTION_KEY, $options, false );
 
-		$gadsense               = get_option( GADSENSE_OPT_NAME, [] );
+		$gadsense               = get_option( Constants::OPTION_ADSENSE, [] );
 		$gadsense               = is_array( $gadsense ) ? $gadsense : [];
 		$gadsense['adsense-id'] = '';
-		update_option( GADSENSE_OPT_NAME, $gadsense );
+		update_option( Constants::OPTION_ADSENSE, $gadsense );
 
 		wp_send_json_success( __( 'AdSense account disconnected.', 'advanced-ads' ) );
 	}
@@ -741,7 +744,7 @@ class Advanced_Ads_AdSense_MAPI {
 			die();
 		}
 
-		if ( ! wp_verify_nonce( Params::request( 'nonce', '' ), 'advads-mapi' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( Params::request( 'nonce', '' ) ), 'advads-mapi' ) ) {
 			die();
 		}
 
@@ -766,9 +769,7 @@ class Advanced_Ads_AdSense_MAPI {
 
 		$slot_id = 'ca-' . $publisher_id . ':' . sanitize_text_field( wp_unslash( $_POST['parsed_code']['slotId'] ) );
 
-		// phpcs:disable WordPress.Security
-		$options['ad_codes'][ $slot_id ] = urldecode( Params::post( 'raw_code', '' ) );
-		// phpcs:enable
+		$options['ad_codes'][ $slot_id ] = Sanitize::adsense_code( urldecode( (string) Params::post( 'raw_code', '', FILTER_DEFAULT ) ) );
 
 		if ( array_key_exists( $slot_id, $options['unsupported_units'] ) ) {
 			unset( $options['unsupported_units'][ $slot_id ] );
@@ -794,21 +795,23 @@ class Advanced_Ads_AdSense_MAPI {
 	 * @return void
 	 */
 	public function ajax_save_reconstructed_code() {
-		$nonce = Params::post( 'nonce', '' );
+		$nonce = sanitize_text_field( Params::post( 'nonce', '' ) );
 		if ( ! Conditional::user_can( 'advanced_ads_edit_ads' ) ) {
 			die;
 		}
 
-		if ( false !== wp_verify_nonce( $nonce, 'advads-mapi' ) ) {
-			$code          = stripslashes( Params::post( 'code', '' ) );
-			$slot          = stripslashes( Params::post( 'slot', '' ) );
-			$adsense_id    = Utils::get_adsense_id();
-			$options       = self::get_option();
-			$options['ad_codes'][ 'ca-' . $adsense_id . ':' . $slot ] = $code;
-			update_option( self::OPTION_KEY, $options, false );
-			header( 'Content-Type: application/json' );
-			echo wp_json_encode( [ 'status' => true ] );
+		if ( false === wp_verify_nonce( $nonce, 'advads-mapi' ) ) {
+			die;
 		}
+
+		$code          = Sanitize::adsense_code( (string) Params::post( 'code', '', FILTER_DEFAULT ) );
+		$slot          = sanitize_text_field( Params::post( 'slot', '' ) );
+		$adsense_id    = Utils::get_adsense_id();
+		$options       = self::get_option();
+		$options['ad_codes'][ 'ca-' . $adsense_id . ':' . $slot ] = $code;
+		update_option( self::OPTION_KEY, $options, false );
+		header( 'Content-Type: application/json' );
+		echo wp_json_encode( [ 'status' => true ] );
 		die;
 	}
 
@@ -822,65 +825,66 @@ class Advanced_Ads_AdSense_MAPI {
 			wp_send_json_error( 'Unauthorized', 401 );
 		}
 
-		$post_data = wp_unslash( $_POST );
-		$nonce     = isset( $post_data['nonce'] ) ? $post_data['nonce'] : '';
-		if ( false !== wp_verify_nonce( $nonce, 'advads-mapi' ) ) {
-			$unit = stripslashes( $post_data['unit'] );
+		$nonce = sanitize_text_field( Params::post( 'nonce', '' ) );
+		if ( false === wp_verify_nonce( $nonce, 'advads-mapi' ) ) {
+			die;
+		}
 
-			if ( ! self::use_user_app() ) {
-				$quota = $this->get_quota();
+		$unit = sanitize_text_field( Params::post( 'unit', '' ) );
 
-				// No more quota left.
-				if ( $quota['count'] < 1 ) {
-					header( 'Content-Type: application/json' );
-					$quota_msg = $this->get_quota_msg();
-					echo wp_json_encode(
-						[
-							'quota'    => 0,
-							'quotaMsg' => $quota_msg,
-						]
-					);
-					die;
-				}
+		if ( ! self::use_user_app() ) {
+			$quota = $this->get_quota();
+
+			// No more quota left.
+			if ( $quota['count'] < 1 ) {
+				header( 'Content-Type: application/json' );
+				$quota_msg = $this->get_quota_msg();
+				echo wp_json_encode(
+					[
+						'quota'    => 0,
+						'quotaMsg' => $quota_msg,
+					]
+				);
+				die;
 			}
+		}
 
-			$code = $this->get_ad_code( $unit );
+		$code = $this->get_ad_code( $unit );
+
+		/**
+		 * Ad code is returned as string. Otherwise it's an error
+		 */
+		if ( is_string( $code ) ) {
+			$ad_units = array_filter(
+				Advanced_Ads_Network_Adsense::get_instance()->get_external_ad_units(),
+				function ( Advanced_Ads_Ad_Network_Ad_Unit $ad_unit ) use ( $unit ) {
+					return $ad_unit->id === $unit;
+				}
+			);
+			$ad_unit  = reset( $ad_units );
+			$response = [
+				'code' => $code,
+				'type' => self::format_ad_data( $ad_unit, 'type' ),
+			];
 
 			/**
-			 * Ad code is returned as string. Otherwise it's an error
+			 *  Add quota info for default API creds
 			 */
-			if ( is_string( $code ) ) {
-				$ad_units = array_filter(
-					Advanced_Ads_Network_Adsense::get_instance()->get_external_ad_units(),
-					function ( Advanced_Ads_Ad_Network_Ad_Unit $ad_unit ) use ( $unit ) {
-						return $ad_unit->id === $unit;
-					}
-				);
-				$ad_unit  = reset( $ad_units );
-				$response = [
-					'code' => $code,
-					'type' => self::format_ad_data( $ad_unit, 'type' ),
-				];
-
-				/**
-				 *  Add quota info for default API creds
-				 */
-				if ( ! self::use_user_app() ) {
-					$quota                = $this->get_quota();
-					$quota_msg            = $this->get_quota_msg();
-					$response['quota']    = $quota['count'];
-					$response['quotaMsg'] = $quota_msg;
-				}
-
-				header( 'Content-Type: application/json' );
-				echo wp_json_encode( $response );
-
-			} else {
-
-				// return info about the error.
-				header( 'Content-Type: application/json' );
-				echo wp_json_encode( $code );
+			if ( ! self::use_user_app() ) {
+				$quota                = $this->get_quota();
+				$quota_msg            = $this->get_quota_msg();
+				$response['quota']    = $quota['count'];
+				$response['quotaMsg'] = $quota_msg;
 			}
+
+			header( 'Content-Type: application/json' );
+			echo wp_json_encode( $response );
+
+		} else {
+
+			// return info about the error.
+			header( 'Content-Type: application/json' );
+			echo wp_json_encode( $code );
 		}
 		die;
 	}
@@ -894,32 +898,34 @@ class Advanced_Ads_AdSense_MAPI {
 		if ( ! Conditional::user_can( 'advanced_ads_manage_options' ) ) {
 			die;
 		}
-		$nonce = Params::post( 'nonce', '' );
-		if ( false !== wp_verify_nonce( $nonce, 'advads-mapi' ) ) {
-			$account = stripslashes( Params::post( 'account', '' ) );
-			$id      = stripslashes( Params::post( 'id', '' ) );
-			$options = self::get_option();
-
-			$items = [];
-
-			// the account exists.
-			if ( isset( $options['accounts'][ $account ] ) ) {
-				// the alert exists.
-				if ( isset( $options['accounts'][ $account ]['alerts']['items'][ $id ] ) ) {
-					unset( $options['accounts'][ $account ]['alerts']['items'][ $id ] );
-
-					update_option( self::OPTION_KEY, $options, false );
-					$items = $options['accounts'][ $account ]['alerts']['items'];
-				}
-			}
-			wp_send_json(
-				[
-					'status' => true,
-					'alerts' => $items,
-					'length' => count( $items ),
-				]
-			);
+		$nonce = sanitize_text_field( Params::post( 'nonce', '' ) );
+		if ( false === wp_verify_nonce( $nonce, 'advads-mapi' ) ) {
+			die;
 		}
+
+		$account = sanitize_text_field( Params::post( 'account', '' ) );
+		$id      = sanitize_text_field( Params::post( 'id', '' ) );
+		$options = self::get_option();
+
+		$items = [];
+
+		// the account exists.
+		if ( isset( $options['accounts'][ $account ] ) ) {
+			// the alert exists.
+			if ( isset( $options['accounts'][ $account ]['alerts']['items'][ $id ] ) ) {
+				unset( $options['accounts'][ $account ]['alerts']['items'][ $id ] );
+
+				update_option( self::OPTION_KEY, $options, false );
+				$items = $options['accounts'][ $account ]['alerts']['items'];
+			}
+		}
+		wp_send_json(
+			[
+				'status' => true,
+				'alerts' => $items,
+				'length' => count( $items ),
+			]
+		);
 		die;
 	}
 
@@ -933,90 +939,92 @@ class Advanced_Ads_AdSense_MAPI {
 			die;
 		}
 
-		$nonce = Params::post( 'nonce', '' );
-		if ( false !== wp_verify_nonce( $nonce, 'mapi-alerts' ) ) {
-			$account = stripslashes( Params::post( 'account', '' ) );
-			$options = self::get_option();
+		$nonce = sanitize_text_field( Params::post( 'nonce', '' ) );
+		if ( false === wp_verify_nonce( $nonce, 'mapi-alerts' ) ) {
+			die;
+		}
 
-			// the account exists.
-			if ( isset( $options['accounts'][ $account ] ) && self::has_token( $account ) ) {
-				$access_token = self::get_access_token( $account );
-				$url          = str_replace( 'PUBID', $account, self::ALERTS_URL );
+		$account = sanitize_text_field( Params::post( 'account', '' ) );
+		$options = self::get_option();
 
-				if ( isset( $_POST['inlineAttempt'] ) ) {
-					if ( ! is_array( $options['accounts'][ $account ]['alerts'] ) ) {
-						$options['accounts'][ $account ]['alerts'] = [];
-					}
-					$options['accounts'][ $account ]['alerts']['inlineAttempt'] = time();
-					update_option( self::OPTION_KEY, $options, false );
+		// the account exists.
+		if ( isset( $options['accounts'][ $account ] ) && self::has_token( $account ) ) {
+			$access_token = self::get_access_token( $account );
+			$url          = str_replace( 'PUBID', $account, self::ALERTS_URL );
+
+			if ( isset( $_POST['inlineAttempt'] ) ) {
+				if ( ! is_array( $options['accounts'][ $account ]['alerts'] ) ) {
+					$options['accounts'][ $account ]['alerts'] = [];
 				}
+				$options['accounts'][ $account ]['alerts']['inlineAttempt'] = time();
+				update_option( self::OPTION_KEY, $options, false );
+			}
 
-				// the token is valid.
-				if ( ! isset( $access_token['msg'] ) ) {
-					$headers  = [
-						'Authorization' => 'Bearer ' . $access_token,
-					];
-					$response = wp_remote_get( $url, [ 'headers' => $headers ] );
+			// the token is valid.
+			if ( ! isset( $access_token['msg'] ) ) {
+				$headers  = [
+					'Authorization' => 'Bearer ' . $access_token,
+				];
+				$response = wp_remote_get( $url, [ 'headers' => $headers ] );
 
-					$this->log( 'Get AdSense alerts for ' . $account );
+				$this->log( 'Get AdSense alerts for ' . $account );
 
-					// the HTTP response is not an error.
-					if ( ! is_wp_error( $response ) ) {
-						$alerts = json_decode( $response['body'], true );
+				// the HTTP response is not an error.
+				if ( ! is_wp_error( $response ) ) {
+					$alerts = json_decode( $response['body'], true );
 
-						// the response body is valid.
-						if ( is_array( $alerts ) && isset( $alerts['alerts'] ) ) {
-							$items = [];
-							foreach ( $alerts['alerts'] as $item ) {
-								// Do not store alerts of type "INFO".
-								if ( strcasecmp( $item['severity'], 'INFO' ) !== 0 ) {
-									$items[ wp_generate_password( 6, false ) ] = $item;
-								}
+					// the response body is valid.
+					if ( is_array( $alerts ) && isset( $alerts['alerts'] ) ) {
+						$items = [];
+						foreach ( $alerts['alerts'] as $item ) {
+							// Do not store alerts of type "INFO".
+							if ( strcasecmp( $item['severity'], 'INFO' ) !== 0 ) {
+								$items[ wp_generate_password( 6, false ) ] = $item;
 							}
-
-							// filter alerts that are not relevant to the user.
-							$items = self::filter_account_alerts( $items );
-
-							$alerts_array = [
-								'items' => $items,
-								'lastCheck' => time(),
-							];
-
-							$options['accounts'][ $account ]['alerts'] = $alerts_array;
-							update_option( self::OPTION_KEY, $options, false );
-							$results = [
-								'status' => true,
-								'alerts' => $items,
-								'length' => count( $items ),
-							];
-							header( 'Content-Type:application/json' );
-							echo wp_json_encode( $results );
-						} else {
-							$results = [
-								'status' => false,
-								'msg'    => esc_html__( 'Invalid response body while retrieving account alerts', 'advanced-ads' ),
-							];
-							header( 'Content-Type:application/json' );
-							echo wp_json_encode( $results );
 						}
+
+						// filter alerts that are not relevant to the user.
+						$items = self::filter_account_alerts( $items );
+
+						$alerts_array = [
+							'items' => $items,
+							'lastCheck' => time(),
+						];
+
+						$options['accounts'][ $account ]['alerts'] = $alerts_array;
+						update_option( self::OPTION_KEY, $options, false );
+						$results = [
+							'status' => true,
+							'alerts' => $items,
+							'length' => count( $items ),
+						];
+						header( 'Content-Type:application/json' );
+						echo wp_json_encode( $results );
 					} else {
 						$results = [
 							'status' => false,
-							'msg'    => esc_html__( 'error while retrieving account alerts', 'advanced-ads' ),
-							'raw'    => $response->get_error_message(),
+							'msg'    => esc_html__( 'Invalid response body while retrieving account alerts', 'advanced-ads' ),
 						];
 						header( 'Content-Type:application/json' );
 						echo wp_json_encode( $results );
 					}
 				} else {
-					// Send the original error info.
+					$results = [
+						'status' => false,
+						'msg'    => esc_html__( 'error while retrieving account alerts', 'advanced-ads' ),
+						'raw'    => $response->get_error_message(),
+					];
 					header( 'Content-Type:application/json' );
-					echo wp_json_encode( $access_token );
+					echo wp_json_encode( $results );
 				}
 			} else {
+				// Send the original error info.
 				header( 'Content-Type:application/json' );
-				echo wp_json_encode( [ 'status' => false ] );
+				echo wp_json_encode( $access_token );
 			}
+		} else {
+			header( 'Content-Type:application/json' );
+			echo wp_json_encode( [ 'status' => false ] );
 		}
 		die;
 	}
@@ -1030,11 +1038,14 @@ class Advanced_Ads_AdSense_MAPI {
 		if ( ! Conditional::user_can( 'advanced_ads_edit_ads' ) ) {
 			die;
 		}
-		$post_vars = wp_unslash( $_POST );
-		$nonce     = isset( $post_vars['nonce'] ) ? wp_strip_all_tags( $post_vars['nonce'] ) : '';
+		$nonce   = sanitize_text_field( Params::post( 'nonce', '' ) );
+		$account = sanitize_text_field( Params::post( 'account', '' ) );
 
-		if ( wp_verify_nonce( $nonce, 'advads-mapi' ) && isset( $post_vars['account'] ) ) {
-			$account = wp_strip_all_tags( stripslashes( $post_vars['account'] ) );
+		if ( ! wp_verify_nonce( $nonce, 'advads-mapi' ) ) {
+			die;
+		}
+
+		if ( '' !== $account ) {
 			$units   = self::get_ad_units( $account );
 
 			if ( isset( $units['done'] ) && true === $units['done'] ) {
@@ -1075,15 +1086,14 @@ class Advanced_Ads_AdSense_MAPI {
 		if ( ! Conditional::user_can( 'advanced_ads_manage_options' ) ) {
 			die;
 		}
-		$post_data = wp_unslash( $_POST );
-		$nonce     = $post_data['nonce'] ?? '';
+		$nonce = sanitize_text_field( Params::post( 'nonce', '' ) );
 
 		if ( ! wp_verify_nonce( $nonce, 'advads-mapi' ) ) {
 			wp_send_json_error( 'Not Authorized', 401 );
 		}
 
-		$token_data = wp_unslash( $post_data['token_data'] );
-		$account    = wp_unslash( $post_data['account'] );
+		$token_data = map_deep( Params::post( 'token_data', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ), 'sanitize_text_field' );
+		$account    = map_deep( Params::post( 'account', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ), 'sanitize_text_field' );
 
 		if ( $token_data && $account ) {
 			self::save_token_from_data( $token_data, $account );
@@ -1119,8 +1129,7 @@ class Advanced_Ads_AdSense_MAPI {
 			wp_send_json_error( 'Unauthorized', 401 );
 		}
 
-		$post_data = wp_unslash( $_POST );
-		$nonce     = $post_data['nonce'] ?? '';
+		$nonce = sanitize_text_field( Params::post( 'nonce', '' ) );
 
 		if ( ! wp_verify_nonce( $nonce, 'advads-mapi' ) ) {
 			wp_send_json_error( 'Not Authorized', 401 );
@@ -1128,7 +1137,7 @@ class Advanced_Ads_AdSense_MAPI {
 
 		$url            = 'https://adsense.googleapis.com/v2/accounts';
 		$list_child_url = 'https://adsense.googleapis.com/v2/accounts/%pubid%:listChildAccounts';
-		$token_data     = wp_unslash( $post_data['token_data'] );
+		$token_data     = map_deep( Params::post( 'token_data', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ), 'sanitize_text_field' );
 
 		if ( ! is_array( $token_data ) ) {
 			wp_send_json(
@@ -1230,13 +1239,13 @@ class Advanced_Ads_AdSense_MAPI {
 			die;
 		}
 
-		$nonce = wp_unslash( Params::post( 'nonce' ) ) ?? '';
+		$nonce = sanitize_text_field( Params::post( 'nonce', '' ) );
 
 		if ( ! wp_verify_nonce( $nonce, 'advads-mapi' ) ) {
 			wp_send_json_error( 'Not Authorized', 401 );
 		}
 
-		$code = urldecode( wp_unslash( Params::post( 'code' ) ) );
+		$code = sanitize_text_field( urldecode( (string) Params::post( 'code', '', FILTER_DEFAULT ) ) );
 		$cid  = self::CID;
 		$cs   = self::CS;
 
@@ -1309,7 +1318,7 @@ class Advanced_Ads_AdSense_MAPI {
 	 */
 	public function admin_scripts( $hook ) {
 		if ( 'advanced-ads_page_advanced-ads-settings' === $hook ) {
-			wp_enqueue_script( 'gasense/mapi/settings', ADVADS_BASE_URL . 'modules/gadsense/assets/js/mapi-settings.js', [ 'jquery', 'wp-util' ], ADVADS_VERSION );
+			wp_enqueue_script( 'advanced-ads-mapi-settings', ADVADS_BASE_URL . 'modules/gadsense/assets/js/mapi-settings.js', [ 'jquery', 'wp-util' ], ADVADS_VERSION );
 		}
 	}
 
@@ -1319,6 +1328,10 @@ class Advanced_Ads_AdSense_MAPI {
 	 * @return void
 	 */
 	public function admin_footer() {
+		if ( ! Conditional::is_screen_advanced_ads() ) {
+			return;
+		}
+
 		$adsense_id     = Utils::get_adsense_id();
 		$has_token      = self::has_token( $adsense_id );
 		$alerts         = self::get_stored_account_alerts( $adsense_id );
@@ -1375,7 +1388,7 @@ class Advanced_Ads_AdSense_MAPI {
 	}
 
 	/**
-	 * Logs a task to a file if ADVANCED_ADS_LOG_ADSENSE_API constant is defined and true.
+	 * Logs a task to the PHP error log if the ADVANCED_ADS_LOG_ADSENSE_API constant is defined and true.
 	 *
 	 * @param string $task The task to be logged. Default is 'No task provided'.
 	 *
@@ -1386,8 +1399,8 @@ class Advanced_Ads_AdSense_MAPI {
 			return;
 		}
 
-		$message = date_i18n( '[Y-m-d H:i:s]' ) . ' ' . $task . "\n";
-		error_log( $message, 3, WP_CONTENT_DIR . '/advanced-ads-google-api-requests.log' );
+		// The configured PHP error log, not a file in a public folder — it can hold account details.
+		error_log( 'Advanced Ads AdSense API: ' . $task ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- opt-in debug log (ADVANCED_ADS_LOG_ADSENSE_API).
 	}
 
 	/**
@@ -1541,7 +1554,7 @@ class Advanced_Ads_AdSense_MAPI {
 
 		$gadsense_options               = wp_advads()->settings_registry->store->get_store( 'adsense' );
 		$gadsense_options['adsense-id'] = $adsense_id;
-		update_option( GADSENSE_OPT_NAME, $gadsense_options );
+		update_option( Constants::OPTION_ADSENSE, $gadsense_options );
 	}
 
 	/**
@@ -1642,34 +1655,6 @@ class Advanced_Ads_AdSense_MAPI {
 		$alerts['items'] = self::filter_account_alerts( $alerts['items'], $disabled_alerts );
 
 		return $alerts;
-	}
-
-	/**
-	 * Checks if there is any AdSense warning for the currently connected AdSense account.
-	 *
-	 * @param list<string> $messages The array of messages.
-	 *
-	 * @return list<string> The modified array.
-	 */
-	public static function adsense_warnings_check( $messages ) {
-		$adsense_id = Utils::get_adsense_id();
-		$alerts     = self::get_stored_account_alerts( $adsense_id );
-
-		if ( ! is_array( $messages ) ) {
-			$messages = [];
-		}
-
-		if ( ! empty( $alerts ) && ! empty( $alerts['items'] ) ) {
-			$messages[] = sprintf(
-				wp_kses(
-					/* translators: %s admin setting page link */
-					__( 'There are one or more warnings about the currently linked AdSense account. You can <a href="%s">view the warnings</a>', 'advanced-ads' ),
-					[ 'a' => [ 'href' => true ] ]
-				),
-				esc_url( admin_url( 'admin.php?page=advanced-ads-app&path=/settings&tab=adsense' ) )
-			);
-		}
-		return $messages;
 	}
 
 	/**

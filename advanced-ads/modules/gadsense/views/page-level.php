@@ -11,6 +11,8 @@
 
 use AdvancedAds\Modules\Privacy\Utils as PrivacyUtils;
 
+defined( 'ABSPATH' ) || exit;
+
 $privacy_state = PrivacyUtils::parse_state();
 
 if ( 'not_needed' !== $privacy_state ) : ?>

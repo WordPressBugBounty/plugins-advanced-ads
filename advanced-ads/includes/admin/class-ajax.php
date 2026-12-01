@@ -45,9 +45,9 @@ class AJAX implements Integration_Interface {
 		add_action( 'wp_ajax_advads_activate_addon', [ $this, 'activate_add_on' ] );
 		add_action( 'wp_ajax_advads-multiple-subscribe', [ $this, 'multiple_subscribe' ] );
 
-		add_action( 'wp_ajax_load_ad_parameters_metabox', [ $this, 'load_ad_parameters_metabox' ] );
-		add_action( 'wp_ajax_load_visitor_conditions_metabox', [ $this, 'load_visitor_condition' ] );
-		add_action( 'wp_ajax_load_display_conditions_metabox', [ $this, 'load_display_condition' ] );
+		add_action( 'wp_ajax_advads_load_ad_parameters_metabox', [ $this, 'load_ad_parameters_metabox' ] );
+		add_action( 'wp_ajax_advads_load_visitor_conditions_metabox', [ $this, 'load_visitor_condition' ] );
+		add_action( 'wp_ajax_advads_load_display_conditions_metabox', [ $this, 'load_display_condition' ] );
 		add_action( 'wp_ajax_advads-terms-search', [ $this, 'search_terms' ] );
 		add_action( 'wp_ajax_advads-authors-search', [ $this, 'search_authors' ] );
 		add_action( 'wp_ajax_advads-close-notice', [ $this, 'close_notice' ] );
@@ -62,7 +62,6 @@ class AJAX implements Integration_Interface {
 		add_action( 'wp_ajax_advads-ad-health-notice-hide', [ $this, 'ad_health_notice_hide' ] );
 		add_action( 'wp_ajax_advads-ad-health-notice-hide-all', [ $this, 'ad_health_notice_hide_all' ] );
 		add_action( 'wp_ajax_advads-ad-health-notice-unignore', [ $this, 'ad_health_notice_unignore' ] );
-		add_action( 'wp_ajax_advads-ad-health-notice-solved', [ $this, 'ad_health_notice_solved' ] );
 		add_action( 'wp_ajax_advads-update-frontend-element', [ $this, 'update_frontend_element' ] );
 		add_action( 'wp_ajax_advads-get-block-hints', [ $this, 'get_block_hints' ] );
 	}
@@ -133,7 +132,8 @@ class AJAX implements Integration_Interface {
 
 			$requests_by_blog = [];
 			foreach ( $defered_ads as $request ) {
-				$blog_id                        = (int) ( $request['blog_id'] ?? get_current_blog_id() );
+				$request                        = $this->sanitize_select_request( (array) $request );
+				$blog_id                        = $request['blog_id'] ? $request['blog_id'] : get_current_blog_id();
 				$requests_by_blog[ $blog_id ][] = $request;
 			}
 
@@ -168,8 +168,29 @@ class AJAX implements Integration_Interface {
 			wp_send_json( $response );
 		}
 
-		$response = $this->select_one( $_REQUEST ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$response = $this->select_one( $this->sanitize_select_request( $_REQUEST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		wp_send_json( $response );
+	}
+
+	/**
+	 * Keep only the fields ad selection uses, sanitized — the request is public (nopriv) and is passed on to a filter and echoed back.
+	 *
+	 * @param array<string, mixed> $request Raw request.
+	 *
+	 * @return array{ad_method: string, ad_id: string, ad_args: mixed, blog_id: int, elementId: string|null}
+	 */
+	private function sanitize_select_request( array $request ): array {
+		$scalar = static function ( $key ) use ( $request ) {
+			return isset( $request[ $key ] ) && is_scalar( $request[ $key ] ) ? (string) $request[ $key ] : '';
+		};
+
+		return [
+			'ad_method' => sanitize_key( $scalar( 'ad_method' ) ),
+			'ad_id'     => (string) absint( $scalar( 'ad_id' ) ),
+			'ad_args'   => $request['ad_args'] ?? [],
+			'blog_id'   => absint( $scalar( 'blog_id' ) ),
+			'elementId' => isset( $request['elementId'] ) ? sanitize_html_class( $scalar( 'elementId' ) ) : null,
+		];
 	}
 
 	/**
@@ -244,7 +265,9 @@ class AJAX implements Integration_Interface {
 	public function multiple_subscribe() {
 		check_ajax_referer( 'advanced-ads-admin-ajax-nonce', 'nonce' );
 
-		$groups = ! empty( Params::post( 'groups' ) ) ? json_decode( Params::post( 'groups' ), true ) : [];
+		$groups_json = Params::post( 'groups', '', FILTER_DEFAULT );
+		$groups      = '' !== $groups_json ? json_decode( (string) $groups_json, true ) : [];
+		$groups      = array_filter( array_map( 'sanitize_key', array_filter( (array) $groups, 'is_string' ) ) );
 
 		if ( ! Conditional::user_can( 'advanced_ads_see_interface' ) || empty( $groups ) ) {
 			$this->send_newsletter_error_json( 400 );
@@ -286,6 +309,13 @@ class AJAX implements Integration_Interface {
 			$arguments = stripslashes( $arguments );
 			$arguments = json_decode( $arguments, true );
 		}
+
+		if ( ! is_array( $arguments ) ) {
+			$arguments = [];
+		}
+
+		// Visitors must not supply HTML that get_the_* early-returns into this JSON response.
+		unset( $arguments['override'] );
 
 		if ( ! empty( $request['elementId'] ) ) {
 			$arguments['cache_busting_elementid'] = $request['elementId'];
@@ -490,28 +520,29 @@ class AJAX implements Integration_Interface {
 	public function close_notice() {
 
 		check_ajax_referer( 'advanced-ads-admin-ajax-nonce', 'nonce' );
-		$notice = Params::request( 'notice' );
+		$notice = sanitize_key( (string) Params::request( 'notice', '' ) );
 
 		if (
-			! Conditional::user_can( 'advanced_ads_manage_options' )
-			|| empty( $notice )
+			! Conditional::user_can( 'advanced_ads_edit_ads' )
+			|| '' === $notice
 		) {
-			die();
+			wp_die();
 		}
 
 		Advanced_Ads_Admin_Notices::get_instance()->remove_from_queue( $notice );
 
 		// permanent dismissed.
-		if ( 'monetize_wizard' === Params::request( 'notice' ) ) {
+		if ( 'monetize_wizard' === $notice ) {
 			update_user_meta( get_current_user_id(), Constants::USER_WIZARD_DISMISS, true );
 		}
 
-		$redirect = Params::request( 'redirect' );
+		// Raw: a URL that may contain %XX; wp_safe_redirect() validates it.
+		$redirect = Params::request( 'redirect', '', FILTER_DEFAULT );
 		if ( $redirect && wp_safe_redirect( $redirect ) ) {
 			exit();
 		}
 
-		die();
+		wp_die();
 	}
 
 	/**
@@ -523,16 +554,17 @@ class AJAX implements Integration_Interface {
 	 */
 	public function hide_notice() {
 		check_ajax_referer( 'advanced-ads-admin-ajax-nonce', 'nonce' );
-		$notice = Params::request( 'notice' );
+		$notice = sanitize_key( (string) Params::request( 'notice', '' ) );
 
-		if ( ! Conditional::user_can( 'advanced_ads_manage_options' )
-		|| empty( $notice )
+		if (
+			! Conditional::user_can( 'advanced_ads_edit_ads' )
+			|| '' === $notice
 		) {
-			die();
+			wp_die();
 		}
 
 		Advanced_Ads_Admin_Notices::get_instance()->hide_notice( $notice );
-		die();
+		wp_die();
 	}
 
 	/**
@@ -544,11 +576,11 @@ class AJAX implements Integration_Interface {
 	 */
 	public function subscribe() {
 		check_ajax_referer( 'advanced-ads-admin-ajax-nonce', 'nonce' );
-		$notice = Params::request( 'notice' );
+		$notice = sanitize_key( (string) Params::request( 'notice', '' ) );
 
 		if (
 			! Conditional::user_can( 'advanced_ads_see_interface' )
-			|| empty( $notice )
+			|| '' === $notice
 		) {
 			$this->send_newsletter_error_json( 400 );
 		}
@@ -641,7 +673,7 @@ class AJAX implements Integration_Interface {
 		}
 
 		$new_placement->set_props( $props );
-		echo $new_placement->save();; // phpcs:ignore
+		echo absint( $new_placement->save() );
 	}
 
 	/**
@@ -684,9 +716,9 @@ class AJAX implements Integration_Interface {
 			return;
 		}
 
-		$options                       = get_option( GADSENSE_OPT_NAME, [] );
+		$options                       = get_option( Constants::OPTION_ADSENSE, [] );
 		$options['page-level-enabled'] = true;
-		update_option( GADSENSE_OPT_NAME, $options );
+		update_option( Constants::OPTION_ADSENSE, $options );
 		die();
 	}
 
@@ -728,8 +760,10 @@ class AJAX implements Integration_Interface {
 			return;
 		}
 
-		$notice     = Params::request( 'notice', '' );
-		$notice_key = ! empty( $notice ) ? esc_attr( $notice ) : false;
+		$notice_key = sanitize_key( (string) Params::request( 'notice', '' ) );
+		if ( '' === $notice_key ) {
+			die();
+		}
 
 		Advanced_Ads_Ad_Health_Notices::get_instance()->hide( $notice_key );
 		die();
@@ -812,7 +846,7 @@ class AJAX implements Integration_Interface {
 
 		$advads = Params::post( 'advads', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
 		if ( ! empty( $advads['placements'] ) && is_array( $advads['placements'] ) ) {
-			$placement_data = wp_unslash( $advads['placements'] );
+			$placement_data = $advads['placements'];
 			if ( isset( $placement_data['item'] ) ) {
 				$placement->set_item( sanitize_text_field( $placement_data['item'] ) );
 			}
@@ -841,8 +875,9 @@ class AJAX implements Integration_Interface {
 			return;
 		}
 
-		$key  = Params::request( 'key' );
-		$key  = ! empty( $key ) ? esc_attr( $key ) : false;
+		// sanitize_key() matches how Advanced_Ads_Ad_Health_Notices::add() stores keys.
+		$key  = sanitize_key( (string) Params::request( 'key', '' ) );
+		$key  = '' !== $key ? $key : false;
 		$attr = Params::request( 'attr', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
 		$attr = is_array( $attr ) ? $attr : [];
 
@@ -898,7 +933,7 @@ class AJAX implements Integration_Interface {
 		wp_send_json_error(
 			[
 				/* translators: %s is a URL. */
-				'message' => sprintf( __( 'An error occurred. Please use <a href="%s" target="_blank">this form</a> to sign up.', 'advanced-ads' ), 'http://eepurl.com/bk4z4P' ),
+				'message' => sprintf( __( 'An error occurred. Please use <a href="%s" target="_blank">this form</a> to sign up.', 'advanced-ads' ), 'https://eepurl.com/bk4z4P' ),
 			],
 			$status
 		);

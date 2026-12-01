@@ -69,24 +69,28 @@ class Manager implements Integration_Interface {
 	 */
 	public function handle_action(): void {
 		// Early bail!!
-		if ( ! Conditional::user_cap( 'advanced_ads_edit_ads' ) ) {
+		if ( ! Conditional::user_can( 'advanced_ads_manage_options' ) ) {
 			return;
 		}
 
 		$action = WordPress::current_action();
 
-		if ( 'advads_import' === $action && check_admin_referer( 'advads_import' ) ) {
-			$importer      = Params::post( 'importer' );
-			$importer      = $this->importers[ $importer ];
-			$this->message = $importer->import();
+		if ( 'advads_import' === $action ) {
+			check_admin_referer( 'advads_import' );
+			$importer = Params::post( 'importer' );
+			if ( isset( $this->importers[ $importer ] ) ) {
+				$this->message = $this->importers[ $importer ]->import();
+			}
 		}
 
-		if ( 'advads_export' === $action && check_admin_referer( 'advads_export' ) ) {
+		if ( 'advads_export' === $action ) {
+			check_admin_referer( 'advads_export' );
 			$exporter      = new Plugin_Exporter();
 			$this->message = $exporter->download_file();
 		}
 
-		if ( 'advads_import_delete' === $action && check_admin_referer( 'advads_import_delete' ) ) {
+		if ( 'advads_import_delete' === $action ) {
+			check_admin_referer( 'advads_import_delete' );
 			$this->rollback_import();
 		}
 	}
@@ -167,7 +171,7 @@ class Manager implements Integration_Interface {
 				$message = $message[1] ?? '';
 				?>
 				<div class="notice notice-<?php echo esc_attr( $type ); ?>">
-					<p><?php echo $message; // phpcs:ignore ?></p>
+					<p><?php echo wp_kses_post( $message ); ?></p>
 				</div>
 				<?php
 			}
@@ -184,8 +188,8 @@ class Manager implements Integration_Interface {
 		}
 
 		?>
-		<div class="notice notice-<?php echo $type; // phpcs:ignore ?>">
-			<p><?php echo $message; // phpcs:ignore ?></p>
+		<div class="notice notice-<?php echo esc_attr( $type ); ?>">
+			<p><?php echo wp_kses_post( $message ); ?></p>
 		</div>
 		<?php
 	}

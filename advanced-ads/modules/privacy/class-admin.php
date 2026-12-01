@@ -79,7 +79,8 @@ class Admin implements Integration_Interface {
 	 * @return void
 	 */
 	public function save_ad_options( Ad $ad, $post_data ): void {
-		if ( wp_verify_nonce( sanitize_key( Params::get( '_wpnonce' ) ), 'bulk-posts' ) || wp_verify_nonce( sanitize_key( Params::post( '_inline_edit' ) ), 'inlineeditnonce' ) ) {
+		// List-table quick/bulk edit forms omit privacy fields — absence is not a choice.
+		if ( $this->is_list_table_edit() ) {
 			return;
 		}
 
@@ -88,5 +89,18 @@ class Admin implements Integration_Interface {
 		} else {
 			$ad->unset_prop( 'privacy' );
 		}
+	}
+
+	/**
+	 * Whether this save is a posts-list quick or bulk edit (no privacy UI on those forms).
+	 *
+	 * @return bool
+	 */
+	private function is_list_table_edit(): bool {
+		if ( 'inline-save' === Params::request( 'action' ) ) {
+			return true;
+		}
+
+		return (bool) Params::request( 'bulk_edit' );
 	}
 }

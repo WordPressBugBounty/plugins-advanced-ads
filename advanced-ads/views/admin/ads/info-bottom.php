@@ -11,6 +11,7 @@
 
 use AdvancedAds\Utilities\Conditional;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div id="advads-wizard-controls" class="hidden">
 	<button type="button" id="advads-wizard-controls-prev" class="button button-secondary button-large"><span class="dashicons dashicons-controls-back"></span>&nbsp;<?php echo esc_attr_x( 'previous', 'wizard navigation', 'advanced-ads' ); ?></button>

@@ -8,6 +8,9 @@
  * @var array<string, array{title: string, description: string, options: array<string, array{img?: string}>}> $positioning_options array of positioning options.
  */
 
+use AdvancedAds\Utilities\WordPress;
+
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-ad-positioning-position advads-option-list">
 	<span class="label"><?php esc_html_e( 'Text Flow', 'advanced-ads' ); ?></span>
@@ -35,8 +38,7 @@
 
 						<div class="advads-ad-positioning-position-icon">
 							<?php
-							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- allow inline svg
-							echo preg_replace( '/\s+/', ' ', file_get_contents( sprintf( ADVADS_ABSPATH . 'modules/ad-positioning/assets/img/advads-bknd-ui-pos-%s.svg', esc_attr( isset( $option['img'] ) ? $option['img'] : $group_name ) ) ) );
+							echo wp_kses( WordPress::get_svg( 'advads-bknd-ui-pos-' . sanitize_file_name( $option['img'] ?? $group_name ) . '.svg', '/modules/ad-positioning/assets/img/' ), WordPress::allowed_html( 'svg' ) );
 							?>
 						</div>
 					</label>

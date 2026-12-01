@@ -98,7 +98,7 @@ class Bulk_Edit implements Integration_Interface {
 			static function ( $placement ) {
 				return wp_advads_get_placement( absint( $placement ) );
 			},
-			wp_unslash( Params::get( 'post', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ) )
+			array_filter( (array) Params::get( 'post', [], FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY ) )
 		);
 
 		$this->persist_bulk_edit( $placements, $ad_label );

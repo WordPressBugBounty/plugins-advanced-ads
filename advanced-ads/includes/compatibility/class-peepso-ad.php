@@ -53,13 +53,13 @@ class Peepso_Ad extends Ad implements Ad_Interface {
 			<div class="ps-post__meta">
 				<div class="ps-post__title">
 					<a target="_blank" href="<?php echo esc_url( $url ); ?>">
-						<?php echo $title; // phpcs:ignore ?>
+						<?php echo esc_html( $title ); ?>
 					</a>
 				</div>
 				<div class="ps-post__info">
 					<?php
 					if ( \PeepSo::get_option( 'advancedads_stream_sponsored_mark', 0 ) ) {
-						echo \PeepSo::get_option( 'advancedads_stream_sponsored_text' ); // phpcs:ignore
+						echo wp_kses_post( \PeepSo::get_option( 'advancedads_stream_sponsored_text' ) );
 					}
 					?>
 				</div>
@@ -71,8 +71,8 @@ class Peepso_Ad extends Ad implements Ad_Interface {
 				<?php
 				$allow_tags = \PeepSo::get_option_new( 'advanced_ads_allow_all_tags' );
 				echo $allow_tags
-					? $content // phpcs:ignore
-					: wpautop( strip_tags( $content, \PeepSoAdvancedAdsAdTypePeepSo::get_allowed_html() ) ); // phpcs:ignore
+					? wp_kses_post( $content )
+					: wp_kses( wpautop( $content ), $this->get_content_allowed_html() );
 				?>
 			</div>
 
@@ -85,5 +85,50 @@ class Peepso_Ad extends Ad implements Ad_Interface {
 
 		<?php
 		return ob_get_clean();
+	}
+
+	/**
+	 * KSES allowlist for PeepSo stream ad body (no event-handler attributes).
+	 *
+	 * Tags follow PeepSoAdvancedAdsAdTypePeepSo::get_allowed_html() when available.
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	private function get_content_allowed_html(): array {
+		$tags = [ 'a', 'img', 'b', 'i', 'u', 'hr', 'center' ];
+
+		if ( class_exists( '\PeepSoAdvancedAdsAdTypePeepSo', false ) ) {
+			$raw = \PeepSoAdvancedAdsAdTypePeepSo::get_allowed_html();
+			if ( is_string( $raw ) && preg_match_all( '/<\s*([a-z0-9]+)/i', $raw, $matches ) ) {
+				$tags = array_map( 'strtolower', $matches[1] );
+			}
+		}
+
+		$attribute_map = [
+			'a'   => [
+				'href'   => true,
+				'title'  => true,
+				'target' => true,
+				'rel'    => true,
+			],
+			'img' => [
+				'src'    => true,
+				'alt'    => true,
+				'width'  => true,
+				'height' => true,
+				'class'  => true,
+			],
+		];
+
+		// Keep the paragraphs and line breaks wpautop() adds.
+		$allowed = [
+			'p'  => [],
+			'br' => [],
+		];
+		foreach ( $tags as $tag ) {
+			$allowed[ $tag ] = $attribute_map[ $tag ] ?? [];
+		}
+
+		return $allowed;
 	}
 }

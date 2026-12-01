@@ -15,6 +15,8 @@
  * @var string $close_validation A JavaScript validation function. The function has to return true or the form won't be submitted.
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $close_validation_object = [
 	'function' => $close_validation,
 	'modal_id' => "#modal-$modal_slug",
@@ -60,15 +62,13 @@ $close_validation_object = [
 					<?php if ( $close_form ) : ?>
 						<button type="submit" form="<?php echo esc_attr( $close_form ); ?>" class="button button-primary advads-modal-close-action">
 							<?php
-							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- close action may contain custom html like button bar, image or span tag e.g.
-							echo $close_action;
+							echo wp_kses_post( $close_action );
 							?>
 						</button>
 					<?php else : ?>
 						<a href="#close" class="button button-primary advads-modal-close-action">
 							<?php
-							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- close action may contain custom html like button bar, image or span tag e.g.
-							echo $close_action;
+							echo wp_kses_post( $close_action );
 							?>
 						</a>
 					<?php endif; ?>

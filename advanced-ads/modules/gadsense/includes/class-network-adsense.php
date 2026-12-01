@@ -3,6 +3,8 @@
 use AdvancedAds\Abstracts\Ad;
 use AdvancedAds\Modules\AdSense\Utils;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class Advanced_Ads_Network_Adsense
  */
@@ -121,7 +123,7 @@ class Advanced_Ads_Network_Adsense extends Advanced_Ads_Ad_Network {
 	 * @return mixed|void
 	 */
 	public function print_external_ads_list( $hide_idle_ads = true, $ad_unit_id = null ) {
-		Utils::get_mapi_ad_selector( $hide_idle_ads );
+		Utils::get_mapi_ad_selector( $hide_idle_ads, (string) ( $ad_unit_id ?? '' ) );
 	}
 
 	/**

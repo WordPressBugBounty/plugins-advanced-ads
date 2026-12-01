@@ -28,18 +28,16 @@ class Boot implements Bootable_Interface {
 	}
 }
 
-if ( ! function_exists( 'advanced_ads_ads_txt_init' ) ) {
-	/**
-	 * Initializes the ads.txt module.
-	 *
-	 * @return void
-	 */
-	function advanced_ads_ads_txt_init(): void { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed -- the init callback sits with the boot class that hooks it.
-		if (
-			! is_multisite()
-			|| ( function_exists( 'is_site_meta_supported' ) && is_site_meta_supported() )
-		) {
-			( new Frontend() );
-		}
+/**
+ * Initializes the ads.txt module.
+ *
+ * @return void
+ */
+function advanced_ads_ads_txt_init(): void { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed -- the init callback sits with the boot class that hooks it.
+	if (
+		! is_multisite()
+		|| ( function_exists( 'is_site_meta_supported' ) && is_site_meta_supported() )
+	) {
+		( new Frontend() );
 	}
 }

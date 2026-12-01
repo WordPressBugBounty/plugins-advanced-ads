@@ -226,7 +226,7 @@ class Amp_WP_Ads extends Importer implements Interface_Importer {
 	 * @return \WP_Error|string
 	 */
 	public function import() {
-		$what        = Params::post( 'amp_import', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+		$what        = map_deep( Params::post( 'amp_import', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ), 'sanitize_key' );
 		$history_key = $this->generate_history_key();
 		$count       = 0;
 

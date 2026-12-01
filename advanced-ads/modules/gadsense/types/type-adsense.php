@@ -162,7 +162,7 @@ class Adsense implements Ad_Type {
 
 		$pub_id_errors = $this->get_pub_id_error( $pub_id, $unit_code );
 
-		global $external_ad_unit_id, $use_dashicons, $closeable;
+		// Locals for this view / filtered templates (not globals).
 		$closeable           = true;
 		$use_dashicons       = false;
 		$external_ad_unit_id = $unit_id;

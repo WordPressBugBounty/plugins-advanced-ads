@@ -12,8 +12,8 @@ namespace AdvancedAds;
 use AdvancedAds\Ads\Ads;
 use AdvancedAds\Groups\Groups;
 use AdvancedAds\Installation\Install;
+use AdvancedAds\License;
 use AdvancedAds\Placements\Placements;
-use AdvancedAds\Rest\Licenses;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -194,7 +194,6 @@ class Plugin extends Framework\Loader {
 		$this->register_integration( Crons\Ads::class );
 		$this->register_integration( Crons\Licenses::class );
 		$this->register_integration( Crons\Data_Usage::class );
-		$this->register_integration( Updater\Addon_Updater::class );
 		$this->register_integration( Updater\Update_Guard::class );
 		$this->register_integration( Shortcodes::class, 'shortcodes' );
 		$this->register_integration( Frontend\Debug_Ads::class );
@@ -229,7 +228,7 @@ class Plugin extends Framework\Loader {
 
 		// App.
 		$this->register_integration( Admin\App::class );
-		$this->register_integration( Admin\License_Admin_Post::class );
+		$this->register_integration( License\Exchange_Handler::class );
 
 		// Ads.
 		$this->register_integration( Admin\Metabox_Ad::class );
@@ -250,7 +249,6 @@ class Plugin extends Framework\Loader {
 		$this->register_integration( Admin\Admin_Notices::class );
 		$this->register_integration( Admin\Assets::class );
 		$this->register_integration( Admin\Marketing::class );
-		$this->register_integration( Admin\Promotion_Banner::class );
 		$this->register_integration( Admin\Post_Types::class );
 		$this->register_integration( Admin\Screen_Options::class );
 		$this->register_integration( Admin\Shortcode_Creator::class );
@@ -276,12 +274,12 @@ class Plugin extends Framework\Loader {
 	 */
 	private function includes_rest(): void {
 		$this->register_route( Rest\Groups::class );
-		$this->register_route( Rest\Licenses::class );
 		$this->register_route( Rest\Page_Quick_Edit::class );
 		$this->register_route( Rest\Placements::class );
+		$this->register_route( Rest\Tutorials_Feed::class );
 		$this->register_route( Rest\Utilities::class );
 		$this->register_route( Rest\Whats_New::class );
-		$this->register_route( Licenses::class );
+		$this->register_route( License\Routes::class );
 		$this->register_route( Settings\Routes::class );
 		$this->register_route( Wizard\Routes::class );
 	}

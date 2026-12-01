@@ -7,6 +7,7 @@
 
 use AdvancedAds\Utilities\Conditional;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-widget-wrapper">
 	<div class="section-title">

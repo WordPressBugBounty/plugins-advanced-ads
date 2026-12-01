@@ -8,6 +8,7 @@
 
 use AdvancedAds\Admin\Welcome;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="wrap">
 	<span class="wp-header-end"></span>

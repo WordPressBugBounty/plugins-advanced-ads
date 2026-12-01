@@ -25,7 +25,7 @@ class Traffic_Cop implements Integration_Interface {
 	 * @return void
 	 */
 	public function hooks(): void {
-		add_filter( 'pubguru_page_script_tag', [ $this, 'modify_script_tag' ], 30 );
+		add_filter( 'advanced-ads-pubguru-page-script-tag', [ $this, 'modify_script_tag' ], 30 );
 	}
 
 	/**

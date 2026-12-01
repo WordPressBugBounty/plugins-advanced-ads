@@ -13,6 +13,7 @@ use AdvancedAds\Admin\Upsell;
 use AdvancedAds\Options;
 use AdvancedAds\Abstracts\Ad;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-ad-positioning">
 	<?php echo ( new Advanced_Ads_Ad_Positioning( $ad ) )->return_admin_view(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

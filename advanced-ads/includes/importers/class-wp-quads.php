@@ -15,6 +15,7 @@ use AdvancedAds\Abstracts\Ad;
 use AdvancedAds\Abstracts\Group;
 use AdvancedAds\Abstracts\Placement;
 use AdvancedAds\Framework\Utilities\Params;
+use AdvancedAds\Utilities\WordPress;
 use AdvancedAds\Interfaces\Importer as Interface_Importer;
 use WP_Error;
 
@@ -102,8 +103,8 @@ class WP_Quads extends Importer implements Interface_Importer {
 			<?php
 			printf(
 				/* translators: Number of ads */
-				__( 'We found <strong>%d ads</strong>.', 'advanced-ads' ), // phpcs:ignore
-				count( (array) $this->get_plugin_options()['ads'] )
+				wp_kses( __( 'We found <strong>%d ads</strong>.', 'advanced-ads' ), WordPress::allowed_html( 'strong' ) ),
+				absint( count( (array) $this->get_plugin_options()['ads'] ) )
 			);
 			?>
 		</p>
@@ -128,7 +129,7 @@ class WP_Quads extends Importer implements Interface_Importer {
 	 * @return WP_Error|string
 	 */
 	public function import() {
-		$what_to_import = Params::post( 'quads_import', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+		$what_to_import = map_deep( Params::post( 'quads_import', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ), 'sanitize_key' );
 		// Early bail!!
 		if ( empty( $what_to_import ) ) {
 			return __( 'Nothing imported.', 'advanced-ads' );

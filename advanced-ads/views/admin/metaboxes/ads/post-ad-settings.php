@@ -10,6 +10,8 @@
  * @var array<string, mixed> $values Setting array.
  */
 
+defined( 'ABSPATH' ) || exit;
+
 wp_nonce_field( 'advads_post_meta_box', 'advads_post_meta_box_nonce' );
 ?>
 <p>

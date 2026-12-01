@@ -10,6 +10,7 @@
 
 use AdvancedAds\Framework\Utilities\Params;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="notice notice-promo advads-notice advads-admin-notice message is-dismissible"
 	data-notice="<?php echo esc_attr( $_notice ); ?>">

@@ -9,10 +9,11 @@
  * @var array<string, mixed> $notice  notice data (optional).
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="notice notice-info advads-admin-notice is-dismissible" data-notice="<?php echo esc_attr( $_notice ); ?>">
 	<div class="advads-notice-box_wrapper">
-		<p><?php echo $text; // phpcs:ignore ?></p>
+		<p><?php echo wp_kses_post( $text ); ?></p>
 		<button type="button" class="button-primary advads-notices-button-subscribe" data-notice="<?php echo esc_attr( $_notice ); ?>">
 			<?php echo esc_html( $notice['confirm_text'] ?? __( 'Subscribe me now', 'advanced-ads' ) ); ?>
 			</button>

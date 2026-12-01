@@ -102,8 +102,8 @@ class Quick_Adsense extends Importer implements Interface_Importer {
 			return;
 		}
 
-		$nonce = Params::get( 'adsforwp_security_nonce', '' );
-		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'adsforwp_ajax_check_nonce' ) ) {
+		$nonce = sanitize_text_field( Params::get( 'adsforwp_security_nonce', '' ) );
+		if ( ! wp_verify_nonce( $nonce, 'adsforwp_ajax_check_nonce' ) ) {
 			return;
 		}
 
@@ -116,7 +116,7 @@ class Quick_Adsense extends Importer implements Interface_Importer {
 		$this->import_widget_ads( $settings, $user_id, $result );
 
 		if ( is_wp_error( $result ) ) {
-			echo $result->get_error_message();
+			echo esc_html( $result->get_error_message() );
 			$wpdb->query( 'ROLLBACK' );
 		} else {
 			$wpdb->query( 'COMMIT' );

@@ -9,6 +9,7 @@
  * @var string $active Active tab id.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-header-tabs">
 	<?php foreach ( $tabs as $tab_id => $tab_data ) : ?>

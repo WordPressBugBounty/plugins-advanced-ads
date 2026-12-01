@@ -11,6 +11,8 @@
 
 use AdvancedAds\Interfaces\Ad_Type;
 
+defined( 'ABSPATH' ) || exit;
+
 // don’t show sizes for Google Ad Manager ads.
 if ( 'gam' === $ad_type->get_id() ) {
 	return;

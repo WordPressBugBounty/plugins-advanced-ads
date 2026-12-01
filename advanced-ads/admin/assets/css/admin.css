@@ -32,7 +32,7 @@
 /**
 * AD LIST PAGE
 */
-.ad_icon { max-width: 80px; width: 80px; }
+.post-type-advanced_ads .ad_icon { max-width: 80px; width: 80px; }
 .advads-ad-list-tooltip-content { display: none; }
 .advads-ad-size { white-space: nowrap; }
 .advads-bulk-edit-fields td { vertical-align: middle; }
@@ -352,19 +352,19 @@ a.advads-placement-sorted {
  GENERAL ELEMENTS
 */
 .advads-box { margin-bottom: 20px; padding: 10px; background: #fff; border: solid 1px; }
-.on-hover { display: none; }
-tr:hover .on-hover { display: block; }
+.post-type-advanced_ads .on-hover { display: none; }
+.post-type-advanced_ads tr:hover .on-hover { display: block; }
 .advads-admin-notice { overflow: hidden; }
 .advads-admin-notice.inline { display: block; }
 .advads-admin-notice .button-primary { margin-left: 1em; }
 .advads-review-image { margin-right: 10px; margin-bottom: 10px; float: left; }
 .advads-spinner { float: none; visibility: visible; }
 .advads-wide-input { width: 30em; }
-.row-actions span a {
+.post-type-advanced_ads .row-actions span a {
 	white-space: nowrap;
 	display: inline-block;
 }
-.row-actions span a:first-letter {
+.post-type-advanced_ads .row-actions span a:first-letter {
 	text-transform: uppercase;
 }
 

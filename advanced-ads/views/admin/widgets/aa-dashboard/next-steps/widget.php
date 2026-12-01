@@ -9,6 +9,8 @@ use AdvancedAds\Constants;
 use AdvancedAds\License\License;
 use AdvancedAds\Utilities\Conditional;
 
+defined( 'ABSPATH' ) || exit;
+
 $recent_ads = wp_advads_get_ads_dropdown();
 ?>
 <div class="advads-widget-wrapper">
@@ -34,7 +36,7 @@ $recent_ads = wp_advads_get_ads_dropdown();
 		<div class="advads-admin-notice" data-notice="review">
 			<p><?php esc_html_e( 'Do you find Advanced Ads useful and would like to keep us motivated? Please help us with a review.', 'advanced-ads' ); ?></p>
 			<p>
-				<span class="dashicons dashicons-external"></span>&nbsp;<strong><a href="https://wordpress.org/support/plugin/advanced-ads/reviews/?rate=5#new-post" target="_blank">
+				<span class="dashicons dashicons-external"></span>&nbsp;<strong><a href="https://wordpress.org/support/plugin/advanced-ads/reviews/#new-post" target="_blank">
 					<?php esc_html_e( 'Sure, I’ll rate the plugin', 'advanced-ads' ); ?></a></strong>
 				&nbsp;&nbsp;<span class="dashicons dashicons-smiley"></span>&nbsp;<a href="javascript:void(0)" class="advads-notice-dismiss">
 					<?php esc_html_e( 'I already did', 'advanced-ads' ); ?></a>
@@ -50,7 +52,7 @@ $recent_ads = wp_advads_get_ads_dropdown();
 
 <?php
 // Footer.
-$all_access = License::is_probably_all_access();
+$all_access = License::get_instance()->has_valid_license( true );
 if ( ! $all_access ) :
 	?>
 	<footer>

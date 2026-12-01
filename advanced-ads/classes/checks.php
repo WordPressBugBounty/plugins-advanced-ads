@@ -2,9 +2,10 @@
 
 use AdvancedAds\Constants;
 use AdvancedAds\License\License;
-use AdvancedAds\License\License_Site_Activation;
 use AdvancedAds\Utilities\Conditional;
 use AdvancedAds\Utilities\Data;
+
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Checks for various things
@@ -64,55 +65,12 @@ class Advanced_Ads_Checks {
 	 * @return bool true if there are missing licenses
 	 */
 	public static function licenses_invalid() {
-		$add_ons = Data::get_addons();
-
-		if ( [] === $add_ons ) {
+		if ( [] === Data::get_addons() || License::get_instance()->has_valid_license() ) {
 			Advanced_Ads_Ad_Health_Notices::get_instance()->remove( 'license_invalid' );
 			return false;
 		}
 
-		// If at least one license key is active on this site, suppress the legacy
-		// "invalid or missing license keys" notice. This health check historically
-		// validated *all* installed paid add-ons (including those not activated yet)
-		// which can produce false positives even though the customer has at least
-		// one valid plan/license active.
-		if ( ! empty( License_Site_Activation::get_active_license_keys() ) ) {
-			Advanced_Ads_Ad_Health_Notices::get_instance()->remove( 'license_invalid' );
-			return false;
-		}
-
-		foreach ( $add_ons as $_add_on_key => $_add_on ) {
-			if ( 'slider-ads' === $_add_on['id'] ) {
-				continue;
-			}
-
-			$status = License::get_mirror_status_for_options_slug( $_add_on['options_slug'] );
-
-			// check expiry date.
-			$expiry_date = License::get_mirror_expires_for_options_slug( $_add_on['options_slug'] );
-
-			if ( $expiry_date && 'lifetime' !== $expiry_date && strtotime( $expiry_date ) < time() ) {
-				return true;
-			}
-
-			// don’t check if license is valid.
-			if ( 'valid' === $status ) {
-				continue;
-			}
-
-			// retrieve our license key from the DB.
-			$licenses = License::get_addon_key_map();
-
-			$license_key = isset( $licenses[ $_add_on_key ] ) ? $licenses[ $_add_on_key ] : false;
-
-			if ( ! $license_key || 'valid' !== $status ) {
-				return true;
-			}
-		}
-
-		// remove notice, if one is given.
-		Advanced_Ads_Ad_Health_Notices::get_instance()->remove( 'license_invalid' );
-		return false;
+		return true;
 	}
 
 	/**

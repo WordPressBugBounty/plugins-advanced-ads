@@ -33,7 +33,7 @@ class Ad_Plain extends Ad implements Ad_Interface {
 		// Run the ad code as PHP only when the ad has "Allow PHP" set, PHP is not disallowed for the site and the author of the ad may use unfiltered HTML.
 		if ( $this->is_php_allowed() && Conditional::is_php_allowed() && $author_can_use_php ) {
 			ob_start();
-			eval( '?>' . $content ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- the "Allow PHP" feature of plain ads, guarded by the three checks above.
+			eval( '?>' . $content ); // phpcs:ignore Squiz.PHP.Eval.Discouraged, Generic.PHP.ForbiddenFunctions.Found -- the "Allow PHP" feature of plain ads, guarded by the three checks above.
 			$content = ob_get_clean();
 		}
 
@@ -68,14 +68,6 @@ class Ad_Plain extends Ad implements Ad_Interface {
 			}
 		}
 
-		return (
-			(
-				( defined( 'DISALLOW_UNFILTERED_HTML' ) && DISALLOW_UNFILTERED_HTML ) ||
-				! $author_can_use_php
-			)
-			&& version_compare( $this->get_prop( 'last_save_version' ) ?? '0', '1.35.0', 'ge' )
-		)
-			? wp_kses_post( $content )
-			: $content;
+		return $author_can_use_php ? $content : wp_kses_post( $content );
 	}
 }

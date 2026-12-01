@@ -8,6 +8,7 @@
  * @var int    $max_authors Number of maximum author entries to show.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-conditions-single advads-buttonset">
 	<?php

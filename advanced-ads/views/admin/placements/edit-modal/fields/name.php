@@ -11,6 +11,7 @@
 
 use AdvancedAds\Abstracts\Placement;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <input type="text" name="post_title" size="30" value="<?php echo esc_attr( $placement->get_title() ); ?>">
 <span class="advads-help">

@@ -30,7 +30,7 @@ export default function AddonRow() {
 			url: advancedAds.endpoints.ajaxUrl,
 			type: 'POST',
 			data: {
-				action: 'pubguru_disconnect',
+				action: 'advads_pubguru_disconnect',
 				nonce: advancedAds.oneclick.security,
 			},
 			success: ( response ) => {

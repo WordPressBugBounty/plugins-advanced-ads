@@ -15,7 +15,7 @@ namespace AdvancedAds\Rest;
 
 use AdvancedAds\Constants;
 use AdvancedAds\Framework\Interfaces\Routes_Interface;
-use AdvancedAds\License\License_Shop_Client;
+use AdvancedAds\License\Shop_Client;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
@@ -160,8 +160,7 @@ class Whats_New implements Routes_Interface {
 			$this->get_changelog_api_url(),
 			[
 				'timeout'    => 10,
-				'sslverify'  => false,
-				'user-agent' => 'AdvancedAds/' . ADVADS_VERSION . '; ' . get_bloginfo( 'url' ),
+				'user-agent' => 'AdvancedAds/' . ADVADS_VERSION,
 			]
 		);
 
@@ -291,7 +290,7 @@ class Whats_New implements Routes_Interface {
 	 * @return string
 	 */
 	private function get_changelog_api_url(): string {
-		$base_url = License_Shop_Client::shop_base_url();
+		$base_url = Shop_Client::base_url();
 
 		return add_query_arg(
 			[

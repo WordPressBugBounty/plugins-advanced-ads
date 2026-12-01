@@ -12,6 +12,7 @@
 
 use AdvancedAds\Framework\Utilities\Str;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <ul class="flex gap-x-2 float-left clear-both mt-2.5 mb-5">
 	<?php foreach ( $views as $index => $view ) : ?>

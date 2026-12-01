@@ -115,27 +115,6 @@ class Constants {
 	const CRON_JOB_DATA_USAGE = 'advanced-ads-data-usage';
 
 	/**
-	 * License expiry: one month before expiration.
-	 *
-	 * @var string
-	 */
-	const CRON_JOB_LICENSE_EXPIRY_ONE_MONTH = 'advanced-ads-license-expiry-one-month';
-
-	/**
-	 * License expiry: ten days before expiration.
-	 *
-	 * @var string
-	 */
-	const CRON_JOB_LICENSE_EXPIRY_TEN_DAYS = 'advanced-ads-license-expiry-ten-days';
-
-	/**
-	 * License expiry: two hours after expiration (grace).
-	 *
-	 * @var string
-	 */
-	const CRON_JOB_LICENSE_EXPIRY_GRACE = 'advanced-ads-license-expiry-grace';
-
-	/**
 	 * Action Scheduler group for Advanced Ads cron jobs.
 	 *
 	 * @var string
@@ -143,22 +122,11 @@ class Constants {
 	const CRON_GROUP_ADVANCED_ADS = 'advanced_ads';
 
 	/**
-	 * Legacy daily license validate cron hook (unschedule on deactivate only).
+	 * Daily license sync cron hook.
 	 *
 	 * @var string
 	 */
 	const CRON_JOB_LICENSE_VALIDATE = 'advanced-ads-license-validate';
-
-	/**
-	 * License expiry cron hooks mapped to milestone level keys.
-	 *
-	 * @var array<string, string>
-	 */
-	const LICENSE_EXPIRY_CRONS = [
-		self::CRON_JOB_LICENSE_EXPIRY_ONE_MONTH => 'month',
-		self::CRON_JOB_LICENSE_EXPIRY_TEN_DAYS  => 'ten_days',
-		self::CRON_JOB_LICENSE_EXPIRY_GRACE     => 'grace',
-	];
 
 	/* Meta keys ------------------- */
 
@@ -214,6 +182,13 @@ class Constants {
 	 * @var string
 	 */
 	const OPTION_ADBLOCKER_SETTINGS = 'advanced-ads-adblocker';
+
+	/**
+	 * Option key for AdSense module settings.
+	 *
+	 * @var string
+	 */
+	const OPTION_ADSENSE = 'advanced-ads-adsense';
 
 	/* Entity: Group ------------------- */
 

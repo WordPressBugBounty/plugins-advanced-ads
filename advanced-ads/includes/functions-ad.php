@@ -17,6 +17,8 @@
 use AdvancedAds\Abstracts\Ad;
 use AdvancedAds\Interfaces\Ad_Type;
 
+defined( 'ABSPATH' ) || exit;
+
 /** 1. Template --------------- */
 
 /**

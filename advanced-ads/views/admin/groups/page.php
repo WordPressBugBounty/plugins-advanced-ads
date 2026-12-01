@@ -8,6 +8,7 @@
  * @var WP_List_Table|false $wp_list_table The groups list table
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <span class="wp-header-end"></span>
 <div class="wrap">

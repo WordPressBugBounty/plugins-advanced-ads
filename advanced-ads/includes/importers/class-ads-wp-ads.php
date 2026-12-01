@@ -124,7 +124,7 @@ class Ads_WP_Ads extends Importer implements Interface_Importer {
 	 * @return WP_Error|string Success message on success, WP_Error on failure.
 	 */
 	public function import() {
-		$what        = Params::post( 'wp_ads_import', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+		$what        = map_deep( Params::post( 'wp_ads_import', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ), 'sanitize_key' );
 		$history_key = $this->generate_history_key();
 		$ad_map      = []; // Map old_id => new_id for group migration.
 		$count       = 0;

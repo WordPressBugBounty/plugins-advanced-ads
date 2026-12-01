@@ -13,6 +13,9 @@
  * @var array<string, mixed>                $conditions_types Conditions types.
  */
 
+use AdvancedAds\Utilities\WordPress;
+
+defined( 'ABSPATH' ) || exit;
 ?>
 <table id="<?php echo esc_attr( $list_target ); ?>" class="advads-conditions-table">
 	<tbody>
@@ -31,7 +34,7 @@
 					?>
 					<tr class="advads-conditions-connector advads-conditions-connector-<?php echo esc_attr( $connector ); ?>">
 						<td colspan="3">
-							<?php echo Advanced_Ads_Visitor_Conditions::render_connector_option( $i, $connector, $form_name ); // phpcs:ignore ?>
+							<?php echo wp_kses( Advanced_Ads_Visitor_Conditions::render_connector_option( $i, $connector, $form_name ), WordPress::allowed_html( 'checkbox' ) ); ?>
 						</td>
 					</tr>
 				<?php endif; ?>

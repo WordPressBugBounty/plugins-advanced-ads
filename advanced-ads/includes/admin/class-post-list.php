@@ -105,7 +105,7 @@ class Post_List implements Integration_Interface {
 		}
 
 		// Create aliases for ads disabled on the post/page and injection into the content disabled.
-		$clauses['join'] .= " LEFT JOIN (SELECT post_id, IF(meta_value LIKE '%disable_ads\";i:1%', 1, 0) as ads, IF(meta_value LIKE '%disable_the_content\";s:1%', 1, 0) as content FROM {$wpdb->postmeta}"
+		$clauses['join'] .= " LEFT JOIN (SELECT post_id, IF(meta_value LIKE '%disable_ads\";i:1%', 1, 0) as ads, IF(meta_value LIKE '%disable_the_content\";i:1%', 1, 0) as content FROM {$wpdb->postmeta}"
 							. " WHERE meta_key = '_advads_ad_settings') as advads_meta on {$wpdb->posts}.ID = advads_meta.post_id";
 
 		$order = 'asc' === strtolower( $query->query_vars['order'] ) ? 'DESC' : 'ASC';
@@ -165,7 +165,7 @@ class Post_List implements Integration_Interface {
 			echo '<p>' . esc_html__( 'All ads disabled', 'advanced-ads' ) . '</p>';
 		}
 
-		if ( defined( 'AAP_VERSION' ) && ! empty( $ads_post_meta['disable_the_content'] ) ) {
+		if ( ! empty( $ads_post_meta['disable_the_content'] ) ) {
 			echo '<p>' . esc_html__( 'Ads in content disabled', 'advanced-ads' ) . '</p>';
 		}
 	}

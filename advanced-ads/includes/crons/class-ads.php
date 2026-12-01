@@ -171,7 +171,11 @@ class Ads implements Integration_Interface {
 		$this->bypass_cap_post_id = $post_id;
 		add_filter( 'user_has_cap', [ $this, 'grant_edit_cap_for_expiration' ], 10, 3 );
 
-		kses_remove_filters();
+		// Only strip KSES while updating; restore the prior state (do not force it on for unfiltered_html users).
+		$kses_was_active = false !== has_filter( 'content_save_pre', 'wp_filter_post_kses' );
+		if ( $kses_was_active ) {
+			kses_remove_filters();
+		}
 
 		wp_update_post(
 			[
@@ -180,7 +184,9 @@ class Ads implements Integration_Interface {
 			]
 		);
 
-		kses_init_filters();
+		if ( $kses_was_active ) {
+			kses_init_filters();
+		}
 
 		remove_filter( 'user_has_cap', [ $this, 'grant_edit_cap_for_expiration' ], 10 );
 		$this->bypass_cap_post_id = 0;

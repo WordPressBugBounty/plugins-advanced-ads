@@ -18,6 +18,8 @@ use AdvancedAds\Abstracts\Placement;
 use AdvancedAds\Constants;
 use AdvancedAds\Interfaces\Placement_Type;
 
+defined( 'ABSPATH' ) || exit;
+
 /* 1. Template ------------------- */
 
 /**

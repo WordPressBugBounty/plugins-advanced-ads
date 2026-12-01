@@ -7,6 +7,7 @@
  * @since   1.48.0
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <h3><?php esc_html_e( 'All Access – with all available add-ons', 'advanced-ads' ); ?></h3>
 <ul>

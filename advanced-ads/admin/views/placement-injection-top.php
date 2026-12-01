@@ -11,9 +11,13 @@
 use AdvancedAds\Modules\AdSense\Utils;
 use AdvancedAds\Abstracts\Ad;
 use AdvancedAds\Abstracts\Placement;
+use AdvancedAds\Utilities\WordPress;
 
 // show quick injection options.
 // check if the ad code contains the AdSense verification and Auto ads code.
+
+defined( 'ABSPATH' ) || exit;
+
 $is_page_level_ad_in_code_field = $ad->is_type( 'plain' ) && strpos( $ad->get_content(), 'enable_page_level_ads' ) || preg_match( '/script[^>]+data-ad-client=/', $ad->get_content() ); // phpcs:ignore
 ?>
 <div id="advads-ad-injection-box" class="advads-ad-metabox postbox">
@@ -81,8 +85,7 @@ $is_page_level_ad_in_code_field = $ad->is_type( 'plain' ) && strpos( $ad->get_co
 			<p><?php esc_attr_e( 'Click on the button below to add the Auto ads code to the header of your site.', 'advanced-ads' ); ?></p>
 			<div class="advads-ad-injection-box-button-wrap"><button type="button" class="advads-ad-injection-button button-primary" data-placement-type="header" style="background-image: url(
 							<?php
-								// phpcs:ignore
-								echo ADVADS_BASE_URL . 'admin/assets/img/placements/header.png';
+								echo esc_url( ADVADS_BASE_URL . 'admin/assets/img/placements/header.png' );
 							?>
 							)">
 							<?php
@@ -144,38 +147,36 @@ $is_page_level_ad_in_code_field = $ad->is_type( 'plain' ) && strpos( $ad->get_co
 				</div>
 			</a>
 							<?php
-							ob_start();
-							foreach ( $placements as $placement_id => $placement ) :
-								// Early bail!!
-								if ( empty( $placement->get_type() ) || empty( $placement->get_title() ) ) {
-									continue;
+							$existing_placements = array_filter(
+								$placements,
+								function ( $placement ) {
+									return ! empty( $placement->get_type() ) && ! empty( $placement->get_title() );
 								}
-								?>
-				<div class="advads-ad-injection-box-button-wrap">
-								<?php
-								printf(
-									'<button type="button" class="advads-ad-injection-button button-primary" data-placement-id="%1$s" data-placement-type="%2$s" %3$s title="%4$s">%5$s</button>',
-									esc_attr( $placement_id ),
-									esc_attr( $placement->get_type() ),
-									'style="background-image: url(' . $placement->get_type_object()->get_image() . ');"', // phpcs:ignore
-									esc_html( $placement->get_title() ),
-									esc_html( $placement->get_type_object()->get_title() )
-								);
-								echo esc_html( $placement->get_title() );
-								?>
-							</div>
-								<?php
-							endforeach;
+							);
 
-							$existing_p_output = ob_get_clean();
-							if ( $existing_p_output ) :
+							if ( $existing_placements ) :
 								?>
 								<div class="clear"></div>
 								<p><?php esc_html_e( 'Existing placement', 'advanced-ads' ); ?></p>
 								<?php
-							// phpcs:ignore
-							echo $existing_p_output;
-						endif;
+								foreach ( $existing_placements as $placement_id => $placement ) :
+									?>
+				<div class="advads-ad-injection-box-button-wrap">
+									<?php
+									printf(
+										'<button type="button" class="advads-ad-injection-button button-primary" data-placement-id="%1$s" data-placement-type="%2$s" style="background-image: url(%3$s);" title="%4$s">%5$s</button>',
+										esc_attr( $placement_id ),
+										esc_attr( $placement->get_type() ),
+										esc_url( $placement->get_type_object()->get_image() ),
+										esc_attr( $placement->get_title() ),
+										esc_html( $placement->get_type_object()->get_title() )
+									);
+									echo esc_html( $placement->get_title() );
+									?>
+							</div>
+									<?php
+								endforeach;
+							endif;
 							?>
 
 			<div class="clear"></div>
@@ -183,15 +184,18 @@ $is_page_level_ad_in_code_field = $ad->is_type( 'plain' ) && strpos( $ad->get_co
 							<?php
 							printf(
 							/* translators: %s is some HTML. */
-							__( 'Or use the shortcode %s to insert the ad into the content manually.', 'advanced-ads' ), // phpcs:ignore
-								'<input id="advads-ad-injection-shortcode" onclick="this.select();" value="[the_ad id=\'' . absint( $post->ID ) . '\']"/>'
+							esc_html__( 'Or use the shortcode %s to insert the ad into the content manually.', 'advanced-ads' ),
+								'<input id="advads-ad-injection-shortcode" onclick="this.select();" value="' . esc_attr( "[the_ad id='" . absint( $post->ID ) . "']" ) . '"/>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_attr() and absint().
 							);
 							?>
 							<?php
 							printf(
-								/* translators: %s is a URL. */
-								__( 'Learn more about your choices to display an ad in the <a href="%s" target="_blank">manual</a>.', 'advanced-ads' ), // phpcs:ignore
-								'https://wpadvancedads.com/manual/display-ads/?utm_source=advanced-ads&utm_medium=link&utm_campaign=edit-created'
+								wp_kses(
+									/* translators: %s is a URL. */
+									__( 'Learn more about your choices to display an ad in the <a href="%s" target="_blank">manual</a>.', 'advanced-ads' ),
+									WordPress::allowed_html( 'link' )
+								),
+								esc_url( 'https://wpadvancedads.com/manual/display-ads/?utm_source=advanced-ads&utm_medium=link&utm_campaign=edit-created' )
 							);
 							?>
 								</p>

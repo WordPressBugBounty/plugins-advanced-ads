@@ -11,6 +11,8 @@
 
 use AdvancedAds\Abstracts\Placement;
 
+defined( 'ABSPATH' ) || exit;
+
 $statuses = [
 	'draft'   => __( 'Draft', 'advanced-ads' ),
 	'publish' => __( 'Publish', 'advanced-ads' ),

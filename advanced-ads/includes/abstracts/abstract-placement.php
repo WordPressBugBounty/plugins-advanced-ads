@@ -290,9 +290,9 @@ class Placement extends Data implements Entity_Interface {
 				sprintf(
 					/* translators: 1: Entity type 2: Item type 3: Placement title */
 					esc_html__( '%1$s type "%2$s" not allowed for placement type "%3$s"', 'advanced-ads' ),
-					strtoupper( $new_item_type ), // phpcs:ignore
-					$new_item_object->get_type(), // phpcs:ignore
-					$this->get_type_object()->get_title() // phpcs:ignore
+					esc_html( strtoupper( $new_item_type ) ),
+					esc_html( $new_item_object->get_type() ),
+					esc_html( $this->get_type_object()->get_title() )
 				)
 			);
 		}

@@ -7,6 +7,8 @@
  * @since   1.47.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $logo_url = ADVADS_BASE_URL . 'assets/img/logo.svg';
 
 ?>

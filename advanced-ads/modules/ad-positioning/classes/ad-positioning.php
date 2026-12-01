@@ -2,6 +2,8 @@
 
 use AdvancedAds\Abstracts\Ad;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class handling the ad positioning and migrating values from previous solutions.
  */

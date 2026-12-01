@@ -266,9 +266,6 @@ class Edit_Modal {
 
 		ob_start();
 		include $this->view_path . '/fields/content-index.php';
-		if ( ! defined( 'AAP_VERSION' ) ) {
-			include ADVADS_ABSPATH . 'admin/views/upgrades/repeat-the-position.php';
-		}
 
 		do_action( 'advanced-ads-placement-post-content-position', $placement->get_slug(), $placement );
 

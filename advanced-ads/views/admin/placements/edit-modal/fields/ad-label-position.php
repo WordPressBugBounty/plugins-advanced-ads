@@ -10,6 +10,7 @@
  * @var bool   $clearfix Value of the position clearfix option.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <label title="<?php esc_attr_e( 'default', 'advanced-ads' ); ?>">
 	<input type="radio" name="advads[placements][options][placement_position]" value="default" <?php checked( $position, 'default' ); ?>/>

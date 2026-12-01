@@ -9,6 +9,8 @@
 
 use AdvancedAds\Framework\JSON;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Add to JSON object.
  *

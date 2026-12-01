@@ -98,7 +98,7 @@ class Placements implements Routes_Interface {
 		$body = json_decode( $request->get_body(), true );
 		parse_str( $body['fields'], $payload );
 
-		if ( ! wp_verify_nonce( sanitize_key( $payload['nonce'] ), 'advads-create-placement' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( $payload['nonce'] ?? '' ), 'advads-create-placement' ) ) {
 			return [ 'error' => __( 'Not authorized create', 'advanced-ads' ) ];
 		}
 
@@ -136,7 +136,7 @@ class Placements implements Routes_Interface {
 		$body = json_decode( $request->get_body(), true );
 		parse_str( $body['fields'], $payload );
 
-		if ( ! wp_verify_nonce( sanitize_key( $payload['nonce'] ), 'advads-update-placement' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( $payload['nonce'] ?? '' ), 'advads-update-placement' ) ) {
 			return [ 'error' => __( 'Not authorized update', 'advanced-ads' ) ];
 		}
 
@@ -144,6 +144,10 @@ class Placements implements Routes_Interface {
 
 		if ( ! $placement ) {
 			return [ 'error' => __( 'Placement not found', 'advanced-ads' ) ];
+		}
+
+		if ( ! current_user_can( 'edit_post', $placement->get_id() ) ) {
+			return [ 'error' => __( 'Not authorized update', 'advanced-ads' ) ];
 		}
 
 		$placement->set_title( sanitize_text_field( $payload['post_title'] ) );

@@ -14,6 +14,8 @@ use AdvancedAds\Admin\Groups\List_Table;
 use AdvancedAds\Admin\Upsell;
 use AdvancedAds\Utilities\WordPress;
 
+defined( 'ABSPATH' ) || exit;
+
 $group_types = wp_advads_get_group_types();
 $group_id    = $group->get_id();
 ?>
@@ -21,7 +23,7 @@ $group_id    = $group->get_id();
 	<form name="update-group" method="post">
 		<input type="hidden" name="nonce" value="<?php echo esc_attr( wp_create_nonce( 'advads-update-group' ) ); ?>">
 		<?php
-		echo $group->get_hints_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses_post( $group->get_hints_html() );
 
 		ob_start();
 		?>

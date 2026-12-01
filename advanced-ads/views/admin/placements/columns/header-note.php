@@ -7,6 +7,7 @@
  * @since   1.48.0
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div style="margin-top: 12px;">
 	<?php

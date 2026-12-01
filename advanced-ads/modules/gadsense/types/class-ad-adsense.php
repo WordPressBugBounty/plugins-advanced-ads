@@ -97,7 +97,11 @@ class Ad_Adsense extends Ad implements Ad_Interface {
 	 * @return string
 	 */
 	public function prepare_frontend_output(): string {
-		global $gadsense;
+		global $advads_gadsense;
+
+		if ( ! is_array( $advads_gadsense ) ) {
+			$advads_gadsense = [];
+		}
 
 		$ad_args = $this->get_prop( 'ad_args' );
 
@@ -116,10 +120,10 @@ class Ad_Adsense extends Ad implements Ad_Interface {
 		}
 
 		// Deprecated since the adsbygoogle.js file is now always loaded.
-		$gadsense['google_loaded'] = true;
+		$advads_gadsense['google_loaded'] = true;
 
 		// Check if passive cb is used.
-		$gadsense['adsense_count'] = ( $gadsense['adsense_count'] ?? 0 ) + 1;
+		$advads_gadsense['adsense_count'] = ( $advads_gadsense['adsense_count'] ?? 0 ) + 1;
 
 		$custom_output = apply_filters( 'advanced-ads-gadsense-output', false, $this, $pub_id, $content );
 		if ( false !== $custom_output ) {
@@ -277,7 +281,7 @@ class Ad_Adsense extends Ad implements Ad_Interface {
 		);
 
 		// Build the `ins` tag from a set of attributes.
-		$script .= '<ins' . HTML::build_attributes( $attributes ) . '></ins>' . "\n";
+		$script .= '<ins ' . HTML::build_attributes( $attributes ) . '></ins>' . "\n";
 
 		return $script;
 	}

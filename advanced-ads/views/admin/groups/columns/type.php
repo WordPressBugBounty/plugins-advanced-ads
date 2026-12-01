@@ -11,6 +11,8 @@
 
 use AdvancedAds\Abstracts\Group;
 
+defined( 'ABSPATH' ) || exit;
+
 $group_type = $group->get_type_object();
 ?>
 <div class="advads-form-type">

@@ -6,12 +6,13 @@
  * @author  Advanced Ads <info@wpadvancedads.com>
  */
 
-use AdvancedAds\License\License_Utils;
 use AdvancedAds\Utilities\WordPress;
 
-if ( ! defined( 'NOTICE_TYPES' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( ! defined( 'ADVADS_NOTICE_TYPES' ) ) {
 	define(
-		'NOTICE_TYPES',
+		'ADVADS_NOTICE_TYPES',
 		[
 			'info'      => 'info',
 			'subscribe' => 'subscribe',
@@ -24,74 +25,48 @@ if ( ! defined( 'NOTICE_TYPES' ) ) {
 $advanced_ads_admin_notices = [
 	// email tutorial.
 	'nl_first_steps'  => [
-		'type'         => NOTICE_TYPES['subscribe'],
+		'type'         => ADVADS_NOTICE_TYPES['subscribe'],
 		'text'         => __( 'Thank you for activating <strong>Advanced Ads</strong>. Would you like to receive the first steps via email?', 'advanced-ads' ),
 		'confirm_text' => __( 'Yes, send it', 'advanced-ads' ),
-		'global'       => true,
+		'global'       => false,
 	],
 	// free add-ons.
 	'nl_free_addons'  => [
-		'type'         => NOTICE_TYPES['subscribe'],
+		'type'         => ADVADS_NOTICE_TYPES['subscribe'],
 		'text'         => __( 'Hey, welcome to Advanced Ads! Join our newsletter and snag <strong>2 free add-ons</strong> plus our email intro course. It’s the perfect way to get started smoothly!', 'advanced-ads' ),
 		'confirm_text' => __( 'Subscribe me now', 'advanced-ads' ),
 		'global'       => false,
 	],
 	// adsense newsletter group.
 	'nl_adsense'      => [
-		'type'   => NOTICE_TYPES['subscribe'],
+		'type'   => ADVADS_NOTICE_TYPES['subscribe'],
 		'text'   => __( 'Learn more about how and <strong>how much you can earn with AdSense</strong> and Advanced Ads from my dedicated newsletter.', 'advanced-ads' ),
-		'global' => true,
+		'global' => false,
 	],
 	// missing license codes.
 	'license_invalid' => [
-		'type' => NOTICE_TYPES['error'],
+		'type' => ADVADS_NOTICE_TYPES['error'],
 		'text' => __( 'One or more license keys for <strong>Advanced Ads add-ons are invalid or missing</strong>.', 'advanced-ads' ) . ' '
 		/* translators: %s is a target URL. */
-		. sprintf( __( 'Please <a href="%s">add valid license keys</a>.', 'advanced-ads' ), License_Utils::admin_screen_url() ),
+		. sprintf( __( 'Please <a href="%s">add valid license keys</a>.', 'advanced-ads' ), admin_url( 'admin.php?page=advanced-ads-app&path=/license' ) ),
 	],
 	// please review.
 	'review'          => [
-		'type'   => NOTICE_TYPES['info'],
+		'type'   => ADVADS_NOTICE_TYPES['info'],
 		// 'text' => '<img src="' . ADVADS_BASE_URL . 'admin/assets/img/thomas.png" alt="Thomas" width="80" height="115" class="advads-review-image"/>'
 		'text'   => '<div style="float: left; font-size: 4em; line-height: 1em; margin-right: 0.5em;">' . WordPress::get_count_ads() . '</div>'
 					. '<div style="float:left;">'
 					. '<p>' . __( '… ads created using <strong>Advanced Ads</strong>.', 'advanced-ads' ) . '</p>'
 					. '<p>' . __( 'Do you find the plugin useful and would like to thank us for updates, fixing bugs and improving your ad setup?', 'advanced-ads' ) . '</p>'
-					. '<p>' .
-					/* translators: this belongs to our message asking the user for a review. You can find a nice equivalent in your own language. */
-					__( 'When you give 5-stars, an actual person does a little happy dance!', 'advanced-ads' ) . '</p>'
+					. '<p>' . __( 'If Advanced Ads helps you, you can leave a review.', 'advanced-ads' ) . '</p>'
 					. '<p>'
-					. '<span class="dashicons dashicons-external"></span>&nbsp;<strong><a href="https://wordpress.org/support/plugin/advanced-ads/reviews/?rate=5#new-post" target="_blank">' . __( 'Sure, I appreciate your work', 'advanced-ads' ) . '</a></strong>'
+					. '<span class="dashicons dashicons-external"></span>&nbsp;<strong><a href="https://wordpress.org/support/plugin/advanced-ads/reviews/#new-post" target="_blank">' . __( 'Sure, I appreciate your work', 'advanced-ads' ) . '</a></strong>'
 					. ' &nbsp;&nbsp;<span class="dashicons dashicons-sos"></span>&nbsp;<a href="https://wpadvancedads.com/support/?utm_source=advanced-ads&utm_medium=link&utm_campaign=notice-review" target="_blank">' . __( 'Yes, but help me first to solve a problem, please', 'advanced-ads' ) . '</a>'
 					. '</p></div>',
 		'global' => false,
 	],
-	// Black Friday 2023 promotion.
-	'bfcm23'          => [
-		'type'   => NOTICE_TYPES['promo'],
-		'text'   => sprintf(
-		/* translators: %1$s is the markup for the discount value, %2$s starts a button link, %3$s closes the button link. */
-			__( 'Save %1$s on all products with our Black Friday / Cyber Monday offer! %2$sGet this deal%3$s', 'advanced-ads' ),
-			'<span style="font-weight: bold; font-size: 1.6em; vertical-align: sub;">30%</span>',
-			'<a class="button button-primary" target="_blank" href="https://wpadvancedads.com/pricing/?utm_source=advanced-ads&utm_medium=link&utm_campaign=bfcm-2023">',
-			'</a>'
-		),
-		'global' => true,
-	],
-	// Black Friday 2025 promotion.
-	'bfcm25'          => [
-		'type'   => NOTICE_TYPES['promo'],
-		'text'   => sprintf(
-		/* translators: %1$s is the markup for the discount value, %2$s starts a button link, %3$s closes the button link. */
-			__( 'Save %1$s on all products with our Black Friday / Cyber Monday offer! %2$sGet this deal%3$s', 'advanced-ads' ),
-			'<span style="font-weight: bold; font-size: 1.6em; vertical-align: sub;">30%</span>',
-			'<a class="button button-primary" target="_blank" href="https://wpadvancedads.com/pricing/?utm_source=advanced-ads&utm_medium=link&utm_campaign=bfcm-2025">',
-			'</a>'
-		),
-		'global' => true,
-	],
 	'monetize_wizard' => [
-		'type' => NOTICE_TYPES['info'],
+		'type' => ADVADS_NOTICE_TYPES['info'],
 		'text' => sprintf(
 			wp_kses_post(
 			/* translators: %s: URL to the Advanced Ads setup wizard. */
@@ -136,10 +111,10 @@ foreach ( $plugin_conflicts as $slug => $name ) {
 		$notice_id = sanitize_title( $notice_id ) . '_active';
 
 		$advanced_ads_admin_notices[ $notice_id ] = [
-			'type'   => NOTICE_TYPES['error'],
+			'type'   => ADVADS_NOTICE_TYPES['error'],
 			'text'   => sprintf(
 				/* translators: %s: Plugin name */
-				__( 'The <strong>%s</strong> plugin is active. Running it alongside <strong>Advanced Ads</strong> may lead to ad placement or display issues.', 'advanced-ads' ),
+				__( 'The <strong>%s</strong> plugin is active. Running it alongside <strong>Advanced Ads</strong> may lead to ad placement or display issues. Use only one plugin to insert ads.', 'advanced-ads' ),
 				esc_html( $name )
 			),
 			'global' => true,

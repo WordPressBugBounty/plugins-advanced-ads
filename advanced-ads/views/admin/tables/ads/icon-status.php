@@ -10,6 +10,7 @@
  * @var string   $status_type
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <span class="advads-help advads-help-no-icon advads-ad-status-icon advads-ad-status-icon-<?php echo esc_attr( $status_type ); ?>">
 	<span class="advads-tooltip">

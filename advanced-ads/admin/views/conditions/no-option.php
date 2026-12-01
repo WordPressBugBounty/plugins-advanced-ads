@@ -9,6 +9,7 @@
  * @var WP_Taxonomy $taxonomy
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <p class="advads-conditions-not-selected advads-notice-inline advads-idea">
 	<?php

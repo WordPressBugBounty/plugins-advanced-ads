@@ -17,6 +17,8 @@ use AdvancedAds\Installation\Capabilities;
 use AdvancedAds\Utilities\Conditional;
 use AdvancedAds\Utilities\Sanitize;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Plugin class. This class should ideally be used to work with the
  * public-facing side of the WordPress site.
@@ -463,8 +465,7 @@ class Advanced_Ads {
 				<?php
 				printf(
 					'div[class^="%s"]:hover > div.advads-edit-bar {display: inline-block; vertical-align: top;}',
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					wp_advads()->get_frontend_prefix()
+					esc_attr( wp_advads()->get_frontend_prefix() )
 				);
 				?>
 				</style>

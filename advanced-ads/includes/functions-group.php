@@ -17,6 +17,8 @@
 use AdvancedAds\Abstracts\Group;
 use AdvancedAds\Interfaces\Group_Type;
 
+defined( 'ABSPATH' ) || exit;
+
 /** 1. Template --------------- */
 
 /**

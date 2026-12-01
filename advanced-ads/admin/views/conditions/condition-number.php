@@ -6,6 +6,8 @@
  * @var string                              $operator     Operator.
  * @var array<string, array<string, mixed>> $type_options Array with information. We get the description of the condition from here.
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 <input type="hidden" name="<?php echo esc_attr( $name ); ?>[type]" value="<?php echo esc_attr( $options['type'] ); ?>"/>
 <select name="<?php echo esc_attr( $name ); ?>[operator]">

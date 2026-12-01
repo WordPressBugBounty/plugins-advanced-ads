@@ -1,30 +1,29 @@
 === Advanced Ads – Ad Manager & AdSense ===
 Contributors: advancedads
 Tags: ads, adsense, amazon, affiliate, ad manager
-Requires at least: 5.9
+Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.30
+Stable tag: 2.0.34
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-The only complete toolkit for all ad types. Grow your revenue with AdSense, Amazon—or any affiliate network. Get pinpoint targeting and best support!
+Manage and place all kinds of ads: AdSense, Amazon, affiliate networks or your own banners, with flexible placements and targeting.
 
 == Description ==
 
-= The ultimate ad management plugin for WordPress =
+= Ad management plugin for WordPress =
 
-Advanced Ads is the most comprehensive ad management tool available. It strikes the perfect balance between ease of use and powerful features, trusted by thousands of companies and businesses.
+Advanced Ads manages and places ads of every kind, from AdSense and Google Ad Manager to affiliate banners and your own code. It combines an easy interface with many features and is used by thousands of companies and businesses.
 
-We took the pain out of advertising and made it easy to embed ads, banners, or any other code automatically—all within minutes and without the need for theme file editing. If you are looking for the best plugin for ad management, you have found it.
+We took the pain out of advertising and made it easy to embed ads, banners, or any other code automatically—all within minutes and without the need for theme file editing.
 
-[Manual](https://wpadvancedads.com/manual/?utm_source=wporg&utm_medium=link&utm_campaign=wp-linkbar-manual) | [Support](https://wpadvancedads.com/aa-links/support) | [Demo](https://wpadvancedads.com/aa-links/demo) | [Premium Features](https://wpadvancedads.com/add-ons/all-access/?utm_source=wporg&utm_medium=link&utm_campaign=wp-linkbar-features)
+[Manual](https://wpadvancedads.com/manual/?utm_source=wporg&utm_medium=link&utm_campaign=wp-linkbar-manual) | [Support](https://wpadvancedads.com/aa-links/support) | [Demo](https://wpadvancedads.com/aa-links/demo) | [Add-ons](https://wpadvancedads.com/add-ons/all-access/?utm_source=wporg&utm_medium=link&utm_campaign=wp-linkbar-features)
 
 * <strong>Usability:</strong> Clearly structured interface • Smart workflows for fluid day-to-day operations
-* <strong>Functionality:</strong> Setting the gold standard for the market with outstanding features
+* <strong>Functionality:</strong> Many ad types, placements and targeting options
 * <strong>Compatibility:</strong> All ad networks • Dedicated integrations with loads of popular plugins and themes
-* <strong>Expertise:</strong> Fast and top-rated support • Approved in publishing and ad optimization since 2009
-* <strong>Reputation:</strong> Recommended by Google • Fully compliant with Google AdSense policies
+* <strong>Expertise:</strong> Fast support • Working in publishing and ad optimization since 2009
 
 Would you like to know if there is a certain feature, what the optimized setup would be, or how to implement your client’s demands? Just [open a thread in the forum](https://wordpress.org/support/plugin/advanced-ads#new-post)!
 
@@ -35,8 +34,8 @@ This is what our users are saying about Advanced Ads:
 
 Advanced Ads allowed our founder to grow from 0 to 100 MM monthly ad impressions. Benefit from our experience as publishers and monetize your website today!
 
-= Premium Features =
-This plugin is the lite version of the Advanced Ads plugin that comes with all the features you will ever need to optimize your ads and increase your revenues, including performance tracking, advanced ad targeting, split tests, click fraud protection, lazy loading, background ads, floating ads, popups and sticky ads, full AMP support, adblocker detection, the most comfortable Google Ad Manager integration, and tons more. [Click here to purchase the best premium WordPress ad management plugin now!](https://wpadvancedads.com/add-ons/all-access/?utm_source=wporg&utm_medium=link&utm_campaign=wp-all-access)
+= Add-ons =
+This is the free version of Advanced Ads. Advanced Ads Pro and the other add-ons add more features to optimize your ads, including performance tracking, advanced ad targeting, split tests, click fraud protection, lazy loading, background ads, floating ads, popups and sticky ads, full AMP support, adblocker detection, a Google Ad Manager integration, and more. [See all add-ons](https://wpadvancedads.com/add-ons/all-access/?utm_source=wporg&utm_medium=link&utm_campaign=wp-all-access)
 
 [Full Feature List](https://wpadvancedads.com/features/?utm_source=wporg&utm_medium=link&utm_campaign=wp-features)
 
@@ -120,7 +119,7 @@ Placements to insert ads in pre-defined positions in your theme and content. [Li
 
 = Google AdSense =
 
-Amazing features of the most powerful and easy Google AdSense plugin.
+Features for Google AdSense:
 
 * unlimited Google AdSense ads banners
 * pull ad units directly from your Google AdSense account
@@ -196,7 +195,7 @@ https://vimeo.com/577170591
 * redirect ad blocker users ([Pro](https://wpadvancedads.com/add-ons/advanced-ads-pro/?utm_source=wporg&utm_medium=link&utm_campaign=wp-features-pro-4))
 * learn more in our [ad blocker tutorial](https://wpadvancedads.com/manual/ad-blockers/?utm_source=wporg&utm_medium=link&utm_campaign=wp-ad-blocker).
 
-Thank you for motivating us with your [positive review](https://wordpress.org/support/plugin/advanced-ads/reviews/?rate=5#new-post).
+If Advanced Ads helps you, you can leave a [review](https://wordpress.org/support/plugin/advanced-ads/reviews/#new-post).
 
 Localizations: Arabic, Chinese, Croatian, Czech, Danish, Dutch, English, French, German, Greek, Hebrew, Hungarian, Italian, Japanese, Norwegian, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Turkish, Vietnamese
 
@@ -249,6 +248,71 @@ How to install the plugin and get it working?
 2. Extract the `advanced-ads` directory to your computer
 3. Upload the `advanced-ads` directory to the `/wp-content/plugins/` directory
 4. Activate Advanced Ads in the Plugin dashboard
+
+== External services ==
+
+Advanced Ads connects to the services below. Most server-side requests use the WordPress HTTP API, whose default User-Agent includes your site URL and WordPress version. Some Advanced Ads requests set a custom User-Agent that does not include your site URL; those cases are noted below.
+
+= Advanced Ads (wpadvancedads.com) =
+
+Our own website and shop.
+
+- Licenses: when you connect your shop account or click Sync licenses under Advanced Ads > Licenses, your site address (domain and path) is sent with the sign-in token or with each stored license key, and the shop returns your licenses. Activating or deactivating a license sends its key, the add-on name and your site address. While licenses are stored, they are refreshed the same way once a day in the background. Clicking "Download" asks the shop for the add-on's download link with the license key, and your browser downloads the package; Advanced Ads does not install add-ons. Activate and Deactivate only switch an add-on that is already installed. License keys saved by older versions are exchanged once automatically after the update.
+- News feed: on the WordPress dashboard and the Advanced Ads dashboard, tutorials load only after you click "Load tutorials" (then cached for two hours). The request uses a custom User-Agent with the plugin version and no site URL. Every site requests the same three tutorial categories; if AdSense is connected, your site picks which one to show based on whether your AdSense earnings of the last 28 days are above 100 or above 1,000 (EUR, USD, GBP or CHF).
+- What's new: when an administrator opens the What's New panel in the Advanced Ads header, the plugin changelog is loaded (cached for 24 hours) with a custom User-Agent that includes the plugin version and no site URL.
+- Support: opening Advanced Ads > Support loads lists of help articles (cached for one day) with a custom User-Agent that includes the plugin version and no site URL. Typing in the support search sends your search term from your browser. Submitting a support ticket sends your email address, subject, message, attachments, site URL, and PHP and WordPress versions.
+- Newsletter: when you subscribe, your email address and the chosen list are sent.
+- Deactivation feedback: "Submit & Deactivate" sends the reason, your message, your email address, site URL, installation date, PHP, WordPress and plugin versions, and locale. "Skip & Deactivate" sends nothing.
+- Usage data (opt-in, off by default): if you enable data sharing in the setup wizard, your site URL (or, if you choose to anonymize it, a one-way hash of your site URL that cannot be turned back into the domain), plugin version, and the number of ads, placements and groups are sent weekly or monthly, plus your WordPress and PHP versions, active plugins and theme if selected. The request User-Agent contains only the WordPress version, never your site URL.
+- AdSense connection: c.wpadvancedads.com passes Google's sign-in response back to your site when you connect AdSense.
+
+[Terms](https://wpadvancedads.com/terms/), [Privacy Policy](https://wpadvancedads.com/privacy-policy/)
+
+= Google AdSense =
+
+- When you connect your AdSense account, you sign in on accounts.google.com and the plugin gets access tokens from www.googleapis.com. It then reads your account details, ad units, ad code, alerts and earnings reports from adsense.googleapis.com using your publisher ID. Alerts are checked in the background, at most once a week, when an Advanced Ads admin screen loads, and reports refresh when stats older than one hour are shown. Disconnecting revokes the token.
+- On your website, AdSense ads and Auto ads load a script from pagead2.googlesyndication.com with your publisher ID. Your visitors' browsers then connect to Google.
+- If AMP Auto ads are enabled, AMP pages load a script from cdn.ampproject.org.
+
+[Terms](https://policies.google.com/terms), [Privacy Policy](https://policies.google.com/privacy)
+
+= Google Analytics =
+
+Only if you enter a Google Analytics ID for the ad blocker counter and enable the Privacy module with the cookie consent method: after a visitor accepts that cookie, and only if they use an ad blocker, their browser loads a script from www.googletagmanager.com and sends an "AdBlock" event to Google Analytics. IP addresses are anonymized by default. Without the Privacy module, or with no consent method or TCF 2.0, nothing is sent.
+
+[Terms](https://marketingplatform.google.com/about/analytics/terms/us/), [Privacy Policy](https://policies.google.com/privacy)
+
+= Google Sheets =
+
+Importing ads from a Google Sheet sends the sheet ID and sheet name to sheets.googleapis.com, together with an API key that belongs to Advanced Ads.
+
+[Terms](https://developers.google.com/terms), [Privacy Policy](https://policies.google.com/privacy)
+
+= YouTube =
+
+Advanced Ads > Support shows video thumbnails from i.ytimg.com when they scroll into view on that screen. The videos themselves load from www.youtube-nocookie.com only after you click them. The same applies to the tutorial video in the ad edit screen's targeting box and in the "First Ad" tutorial notice: it loads from www.youtube-nocookie.com only after you click its link. Your browser connects to YouTube in all these cases.
+
+[Terms](https://www.youtube.com/t/terms), [Privacy Policy](https://policies.google.com/privacy)
+
+= PubGuru (MonetizeMore) =
+
+Only after you connect PubGuru:
+
+- Connecting sends your domain to app.pubguru.com to load your configuration.
+- If header bidding or Traffic Cop is enabled, your pages load the PubGuru script from c.pubguru.net and the Google Publisher Tag from securepubads.g.doubleclick.net (see Google's terms and privacy policy above).
+- If the ads.txt module is enabled, requests for ads.txt are redirected to adstxt.pubguru.net.
+
+[Terms](https://www.monetizemore.com/monetizemore-terms-conditions-optimization-monetization-agreement/), [Privacy Policy](https://www.monetizemore.com/privacy-policy/)
+
+= WordPress.org =
+
+- The version control (rollback) tool loads the list of Advanced Ads versions from api.wordpress.org and downloads only packages hosted on downloads.wordpress.org.
+
+[Privacy Policy](https://wordpress.org/about/privacy/)
+
+= Imported files =
+
+Importing an XML export downloads its images from the URLs in the file.
 
 == Frequently Asked Questions ==
 
@@ -360,156 +424,69 @@ Yes. You can use plenty of [hooks](https://wpadvancedads.com/codex/) to customiz
 
 == Changelog ==
 
+= 2.0.34 (November 26, 2026) =
+
+- Improvement: Paid add-ons now handle their own updates; Advanced Ads no longer checks for or serves add-on updates
+- Improvement: The License screen offers a download link for missing add-ons instead of installing them
+- Improvement: Remove the unused support checks view and its AdSense warning
+- Fix: Load the Google Analytics ad-blocker counter only when the Privacy module is on and the visitor has accepted cookies
+- Fix: Only delete ad-blocker folders that start with aa- when uninstalling or rebuilding
+- Fix: Use one placeholder per placement slug in the 2.0.0 upgrade query
+- Fix: Remove the unprefixed GADSENSE_OPT_NAME constant and the get_user_ip_address() and __return_array_if_null() functions
+
+= 2.0.33 (November 23, 2026) =
+
+- Improvement: Load admin scripts and styles only on the screens that use them
+- Improvement: Ship third-party packages in vendor-prefixed/, list bundled JavaScript libraries with their licenses, and move older changelog entries to changelog.txt
+- Improvement: Remove Geo Targeting from the add-on list, and unused translation files, icons and templates
+- Improvement: Rebuild the License screen: licenses sync from the shop, and add-ons, activations and auto-updates are managed from each license card
+- Improvement: Remove pricing links from the Dashboard widget and promotional claims from the readme and admin texts
+- Improvement: Load the dashboard tutorials feed on click; feeds and help articles no longer send the site URL
+- Fix: Preserve saved inline CSS when rendering manual placement shortcodes
+- Fix: Ignore override arguments in ad, group and placement shortcodes so normal rendering checks are applied
+- Fix: Install and update add-ons only from the shop's own host, restrict rollback package URLs, and stop license changes from activating or deactivating plugins
+- Fix: Decode add-on update data without creating objects
+- Fix: Correct ads.txt paths on subdirectory installs and a PHP warning when no AdSense ID is set
+- Fix: Escape shortcode, placement, inline CSS and PubGuru output
+- Fix: The "Ads in content disabled" and Display Once ad list filters work without Advanced Ads Pro
+- Fix: Filter Plain ads saved before 1.35.0 by authors without unfiltered_html, and restore KSES after ad expiry and PubGuru imports
+- Fix: Prefix global names and helpers, and use HTTPS for newsletter links
+- Fix: Filter Rich Content ads like Plain Text and Code ads: scripts and iframes are removed when the ad author cannot use unfiltered HTML
+- Fix: Sanitize request input, notice keys, newsletter groups, Google Sheet rows and saved AdSense codes, and check each nonce on its own
+
+= 2.0.32 (November 18, 2026) =
+
+- Improvement: Require WordPress 6.9 and bundle Action Scheduler 4.2.0
+- Improvement: Add an External services section to the readme that lists every remote connection, what is sent and when
+- Improvement: The dashboard tutorials feed sends the same request from every site and picks the AdSense tutorials on the site
+- Improvement: Load What's New only when its panel is opened and Support screen videos only on click
+- Improvement: Ship the Welcome screen testimonial photos with the plugin instead of loading them from remote servers
+- Improvement: The periodic tutorials newsletter is now a real opt-in that is unticked by default
+- Improvement: Anonymize in usage data replaces the site address with a random ID; the setup wizard lists only data that is collected
+- Improvement: Plugin-conflict and invalid-license notices can be dismissed
+- Improvement: Show newsletter notices only on Advanced Ads screens
+- Improvement: Review links open all reviews, and review prompts no longer ask for five stars
+- Improvement: Remove the translation promo box, the expired Black Friday notices and the locked "repeat the position" checkbox (Advanced Ads Pro still adds a working one)
+- Fix: Major Advanced Ads updates are no longer held back from auto-updates
+- Fix: Changing auto-updates requires the update_plugins capability
+- Fix: Add capability checks to placement updates over REST, importer actions, option imports and AJAX handlers
+- Fix: Sanitize request data, nonces and AdSense input before use
+- Fix: Escape output across admin screens, image ads, the PeepSo integration and importers
+- Fix: Imports by users without unfiltered_html no longer change the "allow unfiltered HTML" setting
+- Fix: Upload XML imports with wp_handle_upload()
+- Fix: Store the ads.txt backup in uploads instead of the site root, and write the AdSense debug log to the PHP error log
+- Fix: Export no longer fails when the AdSense module is disabled
+- Fix: Block direct access to every PHP file
+- Fix: Use the advanced-ads text domain for all strings
+- Fix: Prefix AJAX actions, filters and global names
+
+= 2.0.31 (November 11, 2026) =
+
+- Improvement: Remove Black Friday early-bird VIP promotion banner from Advanced Ads screens and the WP Dashboard
+- Fix: restore legacy ads.txt keys and guard display condition operator
+
 = 2.0.30 (November 7, 2026) =
 
 - Improvement: Black Friday early-bird VIP promotion banner on Advanced Ads screens and the WP Dashboard
 
-= 2.0.29 (October 14, 2026) =
-
-- Fix: Urgent fix for version number
-
-= 2.0.27 (October 14, 2026) =
-
-- Improvement: Redesigned the Plugins-screen deactivation feedback modal
-- Improvement: Add rescue fallback on init to expire published ads missed by Action Scheduler cron
-- Improvement: Add gear icon and dropdown on the License page with Sync licenses and Disconnect Account actions, including a button to refresh licenses from the shop
-- Improvement: Licenses page row hides the activated sites count and domains when the license owner opts out on the Shop Account Page
-- Improvement: Add-on updates now run through the WordPress update system and require the latest version of each add-on
-- Improvement: All Access licenses cover every active add-on without activating each one and include Geo Targeting
-- Improvement: PHP in a plain text ad now runs only when the author of the ad may use unfiltered HTML
-- Improvement: Remove automatic deactivation of add-on versions from before Advanced Ads 2.0; updating directly from 1.x is no longer supported
-- Fix: Avoid fatal error in admin notices by ensuring the notice class exists before invoking its display function
-- Fix: Fatal error caused by invalid ad option data
-- Fix: Hide App menu item by slug instead of `:last-child` to prevent hiding add-on pages
-- Fix: Improved sanitization of ad wrapper attributes on shortcode injection
-- Fix: Fatal error caused by a missing second argument on the `http_headers_useragent` filter call during cache bot checking
-- Fix: Ad expiry dates on quick bulk edit could be corrupted to year 0000 when saved with incomplete data
-- Fix: Quick Edit expiry year not prefilling for past dates
-- Fix: Resolve missing update notifications by fixing API endpoint URL handling during updater class initialization
-- Fix: PubGuru import using fallback units instead of API ad units due to an incorrect loop variable name
-- Fix: PubGuru ad unit slot names mapping to the correct placement type
-- Fix: Resolve placement clearfix option not saving when disabled
-- Fix: Ad weights higher than the remaining group count now persist correctly after deleting ads, preserving delivery odds
-- Fix: Polyfill `react-jsx-runtime` from `window.React` on WordPress versions before 6.6 to resolve a blank License page
-- Fix: Prevent subscribers from accessing private ads via the AJAX ad renderer
-- Fix: Renewed licenses remaining expired locally even after syncing, blocking add-on installation and activation
-- Fix: Add safeguard against fatal errors when opening a placement assigned to a deleted ad group
-- Fix: Undefined property warning on Groups list when using PHP 8+ by overriding the `aria-label` method in `List_Table`
-- Fix: Remove plugins page `wp-cookies` dependency causing a notice on the Plugins screen in WordPress 6.9.1+
-- Fix: Placement checkbox options not being disabled when unchecked; add missing null guards
-- Fix: Keep Dashicons visible on primary buttons in the Advanced Ads admin header
-- Fix: Prevent updater and Action Scheduler fatals when Free is removed during a request
-- Fix: Fatal error in the Ad Inserter import when its stored settings are damaged
-- Fix: Deprecation notice on PHP 8.2 and later in the list of AdSense ad units
-- Fix: Show the "Adjust Auto ads options" link in the AdSense settings again
-- Fix: AdSense API quota message showing "1 hours 60 minutes" and never leaving out a zero part
-- Fix: Saved AdSense earnings report could not be read back, so the report was requested from Google again on each view
-- Fix: AMP for WP Ads import left an ad without display conditions when its visibility setting was not recognized
-- Fix: Dashboard news feed was chosen from a fixed earnings value instead of the real AdSense earnings of the site
-- Fix: Fatal error when deleting an ad, group or placement by an ID that does not exist
-- Fix: PHP warning when importing from Ads for WP Ads or Ad Inserter and a margin or display type is not set
-- Fix: PHP warning on the PubGuru import when the configuration has no ad units
-
-= 2.0.26 (August 3, 2026) =
-
-- Improvement: bulk Activate all and Deactivate all for Included add-ons with license activation
-- Fix: fatal error when groups contain invalid ad ids
-- Fix: license rest api for non-post name permalinks
-- Fix: fatal error in Ad Health notices
-- Fix: license activate flow, Sites count, notice dismiss, and install crash
-- Fix: shortcode vulnerability for content attribute
-- Fix: incorrect Ad count for All view at list table
-- Fix: unauthorized plugin update download site was not activated on the shop.
-- Fix: help links and internal compatibility improvements
-
-= 2.0.25 (July 10, 2026) =
-
-- Fix: Item object (ad/group) set parent affecting shared factory instance on placement abstract
-- Fix: license screen download failed
-
-= 2.0.24 (July 6, 2026) =
-
-- Fix: UI fixes for Advanced Ads widget buttons on WP Dashboard on WP 7+
-- Fix: a compatibility issue with group ad weights
-
-= 2.0.23 (June 30, 2026) =
-
-- Improvement: Change email address to send plugin uninstall feedback
-- Fix: When user interrupted custom position frontend picker selection, traces were left on localStorage object, causing JS errors
-- Fix: Add early bail before quick edit fillInputs function, legacy CSS on list pages updated
-- Fix: Make string type nullable on add_body_class functions, to prevent null values from 3rd party plugins
-- Fix: Adblocker notice being shown on admin pages even with Shields disabled on Brave browser
-- Fix: Add a button on General settings admin page to remove Adsense record from ads.txt file
-- Fix: Gutenberg blocks API Version 2 is deprecated since WP 6.9+, raise API to version 3 from version 6.9+
-- Fix: Reduce database load on admin pages by caching ad, group, and placement list data across requests and deriving dropdowns and published-placement lookups from that shared cache
-- Fix: Improve ad load performance by skipping legacy meta migration when ad settings are already stored in the current format
-- Fix: Fix content ad output to apply responsive image and lazy-loading attributes using the current WordPress content filter API instead of deprecated functions
-- Fix: Improve group performance by caching each group's ad weight map for the duration of the request instead of rebuilding it on every access
-- Fix: Fix unsaved changes being cleared when reverting a single property on an ad, group, or placement in the editor
-- Fix: Fix visitor display conditions with chained OR and AND rules not evaluating correctly in some cases
-- Fix: Fix stale ad wrapper markup when layout options or wrapper ID and class are changed before the ad is saved
-- Fix: Improve weighted ad rotation performance in large groups by avoiding repeated weight recalculation during shuffle
-- Fix: Reduce database round-trips when loading multiple ads, groups, or placements during the same request
-
-= 2.0.22 (June 8, 2026) =
-
-- Improvement: Add compatibility check for setAccessible function on HideNoticesTest file, as it was deprecated
-- Fix: dismissed default notices are now permanently hide
-- Fix: Woocommerce plugin was injecting SQL on the WP Query of finding placements by type, suppress filters on query
-- Fix: Remove credentials check from fs_connect function when FS method is direct
-- Fix: Add safeguard on EDD Updater class if request data is not an object
-- Fix: Block injection ancestor search logic used str_starts_with, wont work with PHP less than 8, replaced by framework function
-- Fix: Add early bail for Ad Health if the top bar is hidden
-- Fix: Adding new ads to a group made the new ad status and name columns appear misaligned
-- Fix: Ad groups with four ads were not showing the show more button on groups page, wrong comparison math
-- Fix: All In One Video Gallery categories and tags are loaded as pages with shortcode instead of taxonomy, archive display conditions
-- Fix: parallax placement with published status checked
-- Fix: OceanWP theme product quick view conflict with GAdsense module AMP code injection on AJAX
-- Fix: block unterminated PHP in shortcode content overrides
-- Fix: Buttons, widget and notices UI style fixes for WP 7 plus
-
-= 2.0.21 (April 27, 2026) =
-
-- Fix: Ad label not applied to shortcode-rendered ads
-- Fix: fatal error by correcting Quick_Bulk_Edit class namespace
-- Fix: shortcode `ad_args` which allow remote code execution vulnerability
-
-= 2.0.20 (April 20, 2026) =
-
-- Fix: Content injection performance issues and handle more use cases
-
-= 2.0.19 (April 9, 2026) =
-
-- Improvement: Added AMP for WP Ads importer to improve ad migration accuracy
-- Improvement: Implemented upgrade notices from readme for new releases
-- Fix: support form submission issue
-
-= 2.0.18 (March 26, 2026) =
-
-- Feature: importer for Ads for WP to migrate ads, groups, placements and settings.
-- Improvement: Add Ad Inserter importer
-- Improvement: Replace WP-Cron with Action Scheduler for Ad Expiration
-- Improvement: Brave browser adblocker fallback ads were not triggered, Brave allows detection script through
-- Improvement: Test plugin compatibility with WordPress 6.9.
-- Improvement: Optimize ad rendering by replacing DOM parsing with native PHP regex processing
-- Improvement: Remove Amazon Integration banner from dashboard and disable PEF Module
-- Improvement: Add Ads, Placements, and Groups to Command Palette
-- Fix: fallback images show correctly based on user consent and non-personalized option
-- Fix: Fix nested rendering of sidebar and header placements by optimizing injection logic
-- Fix: Fix multiple WPML bugs, including disabling translations for groups, fix placements not showing translated ads and grous
-- Fix: Adds scheduled ads to the Gutenberg widget dropdown selector, if scheduled ad is selected, will only show when published
-- Fix: AMP - Responsive add-on license field not showing up on License Settings
-- Fix: Duplicated ads not showing on ad group when added via metabox, deleted ads not being cleared from group ad weights
-- Fix: Change the trigger logic of new placement modal when no placements, trigger hashchange event (on dialog-advads-modal.js)
-- Fix: Reword Advanced Ads notifications warning on Settings page, from errors to notifications
-- Fix: Remove Product Experimentation Module, Amazon banner from old support page
-- Fix: Resolved fatal error in Groups upgrade caused by namespace issue
-
-= 2.0.17 (February 3, 2026) =
-
-- Improvement: Added admin notice to warn when other ad-related plugins are active and may conflict with Advanced Ads
-- Fix: remove license key prompt for Slider add-on
-- Fix: clearfix checkbox saving and description alignment in the admin meta box
-- Fix: prevent removal of backslashes in ad code
-- Fix: screen options from Advanced Ads showing on other plugin’s pages
-- Fix: conflict with Fluent-SMTP plugin
+See changelog.txt in the plugin folder for older versions.

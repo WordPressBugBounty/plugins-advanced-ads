@@ -7,6 +7,8 @@
  * @since   1.48.4
  */
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Migrate some 'advanced-ads' options to 'advanced-ads-adblocker'
  *

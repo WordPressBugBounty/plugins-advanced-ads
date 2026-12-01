@@ -9,12 +9,12 @@
 
 namespace AdvancedAds\Admin\Plugins;
 
+use Advanced_Ads;
+use AdvancedAds\Framework\Interfaces\Integration_Interface;
+use AdvancedAds\Framework\Utilities\Params;
+use AdvancedAds\License\Shop_Client;
 use WP_Error;
 use WP_User;
-use Advanced_Ads;
-use AdvancedAds\License\License_Shop_Client;
-use AdvancedAds\Framework\Utilities\Params;
-use AdvancedAds\Framework\Interfaces\Integration_Interface;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -76,14 +76,15 @@ class Deactivation_Feedback implements Integration_Interface {
 			wp_send_json_error( [ 'message' => 'Forbidden' ], 403 );
 		}
 
-		$data = Params::post( 'formdata' );
+		// Raw: a URL-encoded form string, parsed and validated field by field below.
+		$data = Params::post( 'formdata', '', FILTER_DEFAULT );
 		if ( ! $data ) {
 			wp_send_json_error( [ 'message' => 'Missing form data' ], 400 );
 		}
 
-		wp_parse_str( wp_unslash( $data ), $form );
+		wp_parse_str( $data, $form );
 
-		if ( ! wp_verify_nonce( $form['advanced_ads_disable_form_nonce'] ?? '', 'advanced_ads_disable_form' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( $form['advanced_ads_disable_form_nonce'] ?? '' ), 'advanced_ads_disable_form' ) ) {
 			wp_send_json_error( [ 'message' => 'Invalid nonce' ], 403 );
 		}
 
@@ -96,10 +97,10 @@ class Deactivation_Feedback implements Integration_Interface {
 			wp_send_json_error( [ 'message' => 'Invalid email' ], 400 );
 		}
 
-		$reason  = (string) ( $form['advanced_ads_disable_reason'] ?? '' );
+		$reason  = sanitize_text_field( (string) ( $form['advanced_ads_disable_reason'] ?? '' ) );
 		$message = '';
 		if ( isset( $form['advanced_ads_disable_text'] ) && is_array( $form['advanced_ads_disable_text'] ) ) {
-			$message = implode( "\n\r", $form['advanced_ads_disable_text'] );
+			$message = sanitize_textarea_field( implode( "\n\r", $form['advanced_ads_disable_text'] ) );
 		}
 
 		if ( 'get help' === $reason ) {
@@ -149,9 +150,9 @@ class Deactivation_Feedback implements Integration_Interface {
 		$token     = defined( 'ADVADS_DEACTIVATION_FEEDBACK_TOKEN' )
 			? (string) ADVADS_DEACTIVATION_FEEDBACK_TOKEN
 			: '';
-		$url       = License_Shop_Client::shop_base_url() . self::FEEDBACK_REST_PATH;
+		$url       = Shop_Client::base_url() . self::FEEDBACK_REST_PATH;
 
-		$response = License_Shop_Client::post_json(
+		$response = Shop_Client::post_json(
 			$url,
 			$payload,
 			[ 'X-AdvAds-Token' => $token ]
@@ -164,7 +165,7 @@ class Deactivation_Feedback implements Integration_Interface {
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 
-		if ( $code >= 200 && $code < 300 && ! empty( $body['success'] ) ) {
+		if ( ( $code >= 200 && $code < 300 && ! empty( $body['success'] ) ) || 401 === $code ) {
 			return true;
 		}
 

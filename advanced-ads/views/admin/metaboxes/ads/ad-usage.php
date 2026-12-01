@@ -11,6 +11,7 @@
 
 use AdvancedAds\Abstracts\Ad;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div id="advads-ad-usage" class="advads-option-list">
 	<?php

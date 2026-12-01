@@ -11,6 +11,8 @@
  * @link      http://example.com
  * @copyright 2013 Your Name or Company Name
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 <!-- This file is used to markup the public facing aspect of the plugin. -->

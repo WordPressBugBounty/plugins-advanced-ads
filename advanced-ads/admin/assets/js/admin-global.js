@@ -241,7 +241,9 @@ jQuery(document).ready(function () {
 
 // remove duplicate close buttons
 jQuery(window).on('load', function () {
-	jQuery('a.notice-dismiss').next('button.notice-dismiss').remove();
+	jQuery('.advads-admin-notice a.notice-dismiss')
+		.next('button.notice-dismiss')
+		.remove();
 });
 
 /**

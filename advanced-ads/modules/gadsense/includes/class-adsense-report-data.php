@@ -5,10 +5,12 @@
  * @package Advanced_Ads
  */
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Main class
  */
-class AdSense_Report_Data {
+class Advanced_Ads_AdSense_Report_Data {
 
 	/**
 	 * Cached data life span.
@@ -182,7 +184,7 @@ class AdSense_Report_Data {
 	 *
 	 * @param string $type report type.
 	 *
-	 * @return AdSense_Report_Data
+	 * @return Advanced_Ads_AdSense_Report_Data
 	 */
 	public static function get_data_from_options( $type ) {
 		$option_name = 'unit' === $type ? self::UNIT_OPTION : self::DOMAIN_OPTION;

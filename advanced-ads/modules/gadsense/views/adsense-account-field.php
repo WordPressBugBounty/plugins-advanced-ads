@@ -53,6 +53,7 @@ $networks_url = 'https://wpadvancedads.com/recommended-ad-networks/?utm_source=a
 			<?php
 			printf(
 				wp_kses(
+					/* translators: 1: link to the manual, 2: link to the support forum. */
 					__( 'Problems with AdSense? Check out the %1$s or %2$s.', 'advanced-ads' ),
 					[
 						'a' => [

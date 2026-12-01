@@ -13,6 +13,8 @@
 use AdvancedAds\Abstracts\Group;
 use AdvancedAds\Admin\Groups\List_Table;
 
+defined( 'ABSPATH' ) || exit;
+
 $max_weight = $group->get_max_weight();
 $sorted_ads = $group->get_sorted_ads();
 $group_ads  = $group->get_ads();
@@ -48,8 +50,7 @@ $group_ads  = $group->get_ads();
 		<tr data-ad-id="<?php echo esc_attr( $ad_id ); ?>" data-group-id="<?php echo esc_attr( $group->get_id() ); ?>">
 			<td>
 				<?php
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output is already escaped.
-					echo $ad_object->get_ad_schedule_html();
+					echo wp_kses_post( $ad_object->get_ad_schedule_html() );
 				?>
 			</td>
 			<td>
@@ -63,7 +64,7 @@ $group_ads  = $group->get_ads();
 				$ad_select_max = max( $max_weight, (int) $ad['weight'] );
 				for ( $i = 0; $i <= $ad_select_max; $i++ ) :
 					?>
-					<option<?php selected( $ad['weight'], $i ); ?>><?php echo $i; // phpcs:ignore ?></option>
+					<option<?php selected( $ad['weight'], $i ); ?>><?php echo absint( $i ); ?></option>
 				<?php endfor; ?>
 
 				</select>

@@ -8,5 +8,5 @@
 		'wp-html-entities',
 		'wp-notices'
 	),
-	'version' => '8ded6808efea4102d31b'
+	'version' => 'e5b9ea6c8dc8d824734b'
 );

@@ -15,6 +15,8 @@
 use AdvancedAds\Modules\AdSense\Utils;
 use AdvancedAds\Abstracts\Ad;
 
+defined( 'ABSPATH' ) || exit;
+
 $pub_id = Utils::get_adsense_id();
 
 // Early bail!!

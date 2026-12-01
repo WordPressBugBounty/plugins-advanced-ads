@@ -11,6 +11,8 @@
 
 use AdvancedAds\Abstracts\Ad;
 
+defined( 'ABSPATH' ) || exit;
+
 $description = $ad->get_description();
 ?>
 <label class="label" for="advads-usage-notes"><?php esc_html_e( 'notes', 'advanced-ads' ); ?></label>

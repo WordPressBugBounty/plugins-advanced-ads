@@ -7,6 +7,8 @@
  * @since   1.48.5
  */
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Add default options for some 'advanced-ads-adblocker' option
  *

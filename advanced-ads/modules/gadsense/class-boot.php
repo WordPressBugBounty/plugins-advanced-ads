@@ -25,8 +25,6 @@ class Boot implements Bootable_Interface {
 	 * @return void
 	 */
 	public function boot(): void {
-		define( 'GADSENSE_OPT_NAME', ADVADS_SLUG . '-adsense' );
-
 		add_action( 'advanced-ads-register-settings', [ new Settings(), 'register' ] );
 
 		if ( is_admin() ) {

@@ -9,6 +9,7 @@
  * @var array<string, array<string, mixed>> $placement_types Types of placements.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <form method="POST" class="advads-placements-new-form advads-form" id="advads-placements-new-form">
 	<h3>1. <?php esc_html_e( 'Choose a placement type', 'advanced-ads' ); ?></h3>

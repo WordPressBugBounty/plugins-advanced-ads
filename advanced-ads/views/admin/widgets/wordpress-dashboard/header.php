@@ -8,6 +8,8 @@
 use AdvancedAds\Constants;
 use AdvancedAds\Utilities\WordPress;
 
+defined( 'ABSPATH' ) || exit;
+
 $ads_count = WordPress::get_count_ads();
 ?>
 <div class="advads-widget-wrapper">

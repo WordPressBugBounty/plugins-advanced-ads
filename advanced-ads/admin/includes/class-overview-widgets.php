@@ -1,6 +1,6 @@
 <?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName
 
-use AdvancedAds\Admin\Translation_Promo;
+use AdvancedAds\Framework\Utilities\Params;
 use AdvancedAds\Modules\AdSense\Utils;
 use AdvancedAds\Utilities\WordPress;
 
@@ -11,6 +11,9 @@ use AdvancedAds\Utilities\WordPress;
  * @author  Advanced Ads <info@wpadvancedads.com>
  * @since   1.x.x
  */
+
+defined( 'ABSPATH' ) || exit;
+
 class Advanced_Ads_Overview_Widgets_Callbacks {
 	/**
 	 * In case one wants to inject several dashboards into a page, we will prevent executing redundant javascript
@@ -35,16 +38,6 @@ class Advanced_Ads_Overview_Widgets_Callbacks {
 	 * @return void
 	 */
 	public static function setup_overview_widgets() {
-
-		// initiate i18n notice.
-		( new Translation_Promo(
-			[
-				'textdomain'     => 'advanced-ads',
-				'plugin_name'    => 'Advanced Ads',
-				'hook'           => 'advanced-ads-overview-below-support',
-				'glotpress_logo' => false, // disables the plugin icon so we don’t need to keep up with potential changes.
-			]
-		) );
 
 		// show errors.
 		if ( Advanced_Ads_Ad_Health_Notices::notices_enabled() ) {
@@ -195,17 +188,21 @@ class Advanced_Ads_Overview_Widgets_Callbacks {
 	 * @return void
 	 */
 	public static function ajax_gadsense_dashboard() {
-		$post_data = wp_unslash( $_POST );
-		if ( wp_verify_nonce( $post_data['nonce'], 'advads-gadsense-dashboard' ) === false ) {
+		if ( wp_verify_nonce( sanitize_text_field( Params::post( 'nonce', '' ) ), 'advads-gadsense-dashboard' ) === false ) {
 			wp_send_json_error( 'Unauthorized request', 401 );
 		}
-		$report_type = in_array( $post_data['type'], [ 'domain', 'unit' ], true ) ? $post_data['type'] : false;
+
+		if ( ! current_user_can( 'advanced_ads_see_interface' ) ) {
+			wp_send_json_error( 'Unauthorized request', 403 );
+		}
+		$report_type = sanitize_key( Params::post( 'type', '' ) );
+		$report_type = in_array( $report_type, [ 'domain', 'unit' ], true ) ? $report_type : false;
 
 		if ( ! $report_type ) {
 			wp_send_json_error( 'Invalid arguments', 400 );
 		}
 
-		$report_filter = wp_strip_all_tags( $post_data['filter'] );
+		$report_filter = sanitize_text_field( Params::post( 'filter', '' ) );
 		$report        = new Advanced_Ads_AdSense_Report( $report_type, $report_filter );
 
 		if ( $report->get_data()->is_valid() ) {

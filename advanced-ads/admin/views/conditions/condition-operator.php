@@ -7,6 +7,7 @@
  * @var string $operator operator value.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <select name="<?php echo esc_attr( $name ); ?>[operator]">
 	<option value="is" <?php selected( 'is', $operator ); ?>><?php esc_html_e( 'is', 'advanced-ads' ); ?></option>

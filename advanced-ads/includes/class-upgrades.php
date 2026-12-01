@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Upgrades extends Updates implements Initializer_Interface {
 
-	const DB_VERSION = '2.1.1';
+	const DB_VERSION = '2.1.2';
 
 	/**
 	 * Get updates that need to run.
@@ -38,6 +38,7 @@ class Upgrades extends Updates implements Initializer_Interface {
 			'2.0.9'  => 'upgrade-2.0.9.php',
 			'2.1.0'  => 'upgrade-2.1.0.php',
 			'2.1.1'  => 'upgrade-2.1.1.php',
+			'2.1.2'  => 'upgrade-2.1.2.php',
 		];
 	}
 

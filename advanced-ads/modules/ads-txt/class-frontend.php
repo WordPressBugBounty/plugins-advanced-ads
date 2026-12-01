@@ -68,10 +68,10 @@ class Frontend {
 	 * @return string
 	 */
 	public function get_frontend_output() {
-		$content     = wp_advads_get_setting( 'ads-txt.content' );
-		$add_adsense = wp_advads_get_setting( 'ads-txt.adsense-toggle' );
+		$content     = wp_advads_get_setting( 'ads-txt-content' );
+		$add_adsense = wp_advads_get_setting( 'ads-txt-adsense-toggle' );
 
-		if ( $add_adsense ) {
+		if ( ! $add_adsense ) {
 			$adsense_data = Utils::get_adsense_data();
 			if ( $adsense_data ) {
 				$content .= "\n" . $adsense_data . "\n";

@@ -7,6 +7,8 @@
  * @author  Advanced Ads <info@wpadvancedads.com>
  */
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Abstract class for ad types
  *

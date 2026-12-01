@@ -4,6 +4,8 @@
  *
  * @var string $ad_blocker_notice_id Randomised ad blocker id.
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 <div id="<?php echo esc_attr( $ad_blocker_notice_id ); ?>" class="message error update-message notice notice-alt notice-error" style="display: none;">
 	<p>

@@ -65,18 +65,18 @@ class Autoloader {
 	}
 
 	/**
-	 * Locate the autoload file — searches for it in the packages directory and vendor directory.
+	 * Locate the Composer autoload file — the shipped vendor-prefixed/ directory, or vendor/ (with dev packages) in local development.
 	 *
 	 * @return bool|string
 	 */
 	private function locate() {
 		$directory = dirname( ADVADS_FILE );
-		$packages  = $directory . '/packages/autoload.php';
+		$prefixed  = $directory . '/vendor-prefixed/autoload.php';
 		$vendors   = $directory . '/vendor/autoload.php';
 		$is_debug  = ( defined( 'WP_DEBUG' ) && WP_DEBUG ) || 'local' === wp_get_environment_type();
 
-		if ( is_readable( $packages ) && ( ! $is_debug || ! is_readable( $vendors ) ) ) {
-			return $packages;
+		if ( is_readable( $prefixed ) && ( ! $is_debug || ! is_readable( $vendors ) ) ) {
+			return $prefixed;
 		}
 
 		if ( is_readable( $vendors ) ) {
@@ -105,7 +105,7 @@ class Autoloader {
 	 *
 	 * @return void
 	 */
-	protected function missing_autoloader(): void {
+	public function missing_autoloader(): void {
 		?>
 		<div class="notice notice-error">
 			<p>

@@ -13,6 +13,7 @@
 
 use AdvancedAds\Abstracts\Placement;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 
 <form name="post" method="post" id="<?php echo esc_attr( $this->get_form_id() ); ?>">

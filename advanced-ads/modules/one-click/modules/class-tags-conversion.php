@@ -25,7 +25,7 @@ class Tags_Conversion implements Integration_Interface {
 	 * @return void
 	 */
 	public function hooks(): void {
-		add_filter( 'pubguru_current_page', [ $this, 'convert_tags' ], 20 );
+		add_filter( 'advanced-ads-pubguru-current-page', [ $this, 'convert_tags' ], 20 );
 	}
 
 	/**

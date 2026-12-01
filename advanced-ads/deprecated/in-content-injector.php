@@ -8,6 +8,8 @@
 
 use AdvancedAds\Content_Injector;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Injects ads in the content based on an XPath expression.
  *

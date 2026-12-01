@@ -8,18 +8,12 @@
  * @var array<int, \Advanced_Ads_Ad_Network_Ad_Unit> $ad_units
  * @var bool $display_slot_id
  * @var string $pub_id
+ * @var string $external_ad_unit_id
  *
  * @package AdvancedAds
  */
 
-global $external_ad_unit_id, $closeable, $display_slot_id;
-
-if ( ! isset( $hide_idle_ads ) ) {
-	$hide_idle_ads = true;
-}
-if ( ! isset( $ad_units ) ) {
-	$ad_units = [];
-}
+defined( 'ABSPATH' ) || exit;
 
 ?>
 <div id="mapi-wrap" class="aa-select-list">
@@ -58,37 +52,37 @@ if ( ! isset( $ad_units ) ) {
 			else :
 				// Force a refresh the first time the ad list is opened after an update.
 				echo ! isset( $ad_units[0]->raw['nameV2'] ) ? '<input type="hidden" id="mapi-force-v2-list-update" value="" />' : '';
-				foreach ( $ad_units as $ad_unit ) {
-					$ad_unit->is_supported = $network->is_supported( $ad_unit );
+				foreach ( $ad_units as $advads_ad_unit ) {
+					$advads_ad_unit->is_supported = $network->is_supported( $advads_ad_unit );
 				}
-				$sorted_adunits = Advanced_Ads_Ad_Network_Ad_Unit::sort_ad_units( $ad_units, $external_ad_unit_id );
+				$advads_sorted_adunits = Advanced_Ads_Ad_Network_Ad_Unit::sort_ad_units( $ad_units, $external_ad_unit_id );
 				?>
-				<?php foreach ( $sorted_adunits as $unit ) : ?>
-				<tr <?php echo 'ARCHIVED' === $unit->raw['status'] ? 'data-archived="1"' : ''; ?> class="advads-clickable-row mapiaction" tabindex="0" data-mapiaction="getCode" data-slotid="<?php echo esc_attr( $unit->id ); ?>" data-active="<?php echo esc_attr( $unit->active ); ?>">
-					<td><?php echo esc_html( $unit->name ); ?></td>
+				<?php foreach ( $advads_sorted_adunits as $advads_unit ) : ?>
+				<tr <?php echo 'ARCHIVED' === $advads_unit->raw['status'] ? 'data-archived="1"' : ''; ?> class="advads-clickable-row mapiaction" tabindex="0" data-mapiaction="getCode" data-slotid="<?php echo esc_attr( $advads_unit->id ); ?>" data-active="<?php echo esc_attr( $advads_unit->active ); ?>">
+					<td><?php echo esc_html( $advads_unit->name ); ?></td>
 					<?php if ( $display_slot_id ) : ?>
 						<td class="unitcode">
 							<?php
-							echo '<span>' . esc_html( $unit->slot_id ) . '</span>';
-							echo 'ARCHIVED' === $unit->raw['status'] ? '&nbsp;<code>' . esc_html__( 'Archived', 'advanced-ads' ) . '</code>' : '';
+							echo '<span>' . esc_html( $advads_unit->slot_id ) . '</span>';
+							echo 'ARCHIVED' === $advads_unit->raw['status'] ? '&nbsp;<code>' . esc_html__( 'Archived', 'advanced-ads' ) . '</code>' : '';
 							?>
 						</td>
 					<?php endif; ?>
 					<td class="unittype">
-						<?php if ( $unit->is_supported ) : ?>
-							<?php if ( ! empty( $unit->code ) ) : ?>
-								<?php echo esc_attr( Advanced_Ads_AdSense_MAPI::format_ad_data( $unit, 'type' ) ); ?>
+						<?php if ( $advads_unit->is_supported ) : ?>
+							<?php if ( ! empty( $advads_unit->code ) ) : ?>
+								<?php echo esc_attr( Advanced_Ads_AdSense_MAPI::format_ad_data( $advads_unit, 'type' ) ); ?>
 							<?php else : ?>
 								<button type="button" class="button-secondary button-small" title="<?php esc_attr_e( 'Get the code for this ad', 'advanced-ads' ); ?>">
 									<span style="line-height: 26px;" class="dashicons dashicons-update"></span> <?php esc_html_e( 'Load', 'advanced-ads' ); ?>
 								</button>
 							<?php endif; ?>
-						<?php elseif ( empty( $unit->code ) ) : ?>
+						<?php elseif ( empty( $advads_unit->code ) ) : ?>
 							<span class="dashicons dashicons-warning" title="<?php esc_attr_e( 'Ad can\'t be imported, click for details', 'advanced-ads' ); ?>"></span>
 						<?php endif; ?>
 					</td>
 					<td class="unitsize">
-						<?php echo esc_attr( Advanced_Ads_AdSense_MAPI::format_ad_data( $unit, 'size' ) ); ?>
+						<?php echo esc_attr( Advanced_Ads_AdSense_MAPI::format_ad_data( $advads_unit, 'size' ) ); ?>
 					</td>
 				</tr>
 			<?php endforeach; ?>

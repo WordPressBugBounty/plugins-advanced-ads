@@ -103,7 +103,7 @@ class Screen_Options implements Integration_Interface {
 	 * @return void
 	 */
 	public function save_screen_options() {
-		$options = Params::post( self::USER_META_KEY, false, FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+		$options = map_deep( Params::post( self::USER_META_KEY, false, FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ), 'sanitize_text_field' );
 		$user    = wp_get_current_user();
 
 		// Early bail!!

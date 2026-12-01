@@ -19,7 +19,7 @@ function updateSetting( module, status ) {
 		url: ajaxurl,
 		method: 'POST',
 		data: {
-			action: 'pubguru_module_change',
+			action: 'advads_pubguru_module_change',
 			security: advancedAds.oneclick.security,
 			module,
 			status,
@@ -32,7 +32,7 @@ function backupAdsTxt() {
 		url: ajaxurl,
 		method: 'POST',
 		data: {
-			action: 'pubguru_backup_ads_txt',
+			action: 'advads_pubguru_backup_ads_txt',
 			security: advancedAds.oneclick.security,
 		},
 	} );
@@ -89,7 +89,7 @@ function Setting( {
 										},
 									},
 								],
-						  }
+							}
 						: null
 				);
 			}

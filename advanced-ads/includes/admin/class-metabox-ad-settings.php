@@ -106,8 +106,8 @@ class Metabox_Ad_Settings implements Integration_Interface {
 		$post_id = absint( $post_id );
 
 		// Check the nonce.
-		$nonce = Params::post( 'advads_post_meta_box_nonce' );
-		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'advads_post_meta_box' ) ) {
+		$nonce = sanitize_text_field( Params::post( 'advads_post_meta_box_nonce', '' ) );
+		if ( ! wp_verify_nonce( $nonce, 'advads_post_meta_box' ) ) {
 			return;
 		}
 

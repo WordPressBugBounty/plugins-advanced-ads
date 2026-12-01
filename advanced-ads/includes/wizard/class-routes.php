@@ -168,10 +168,6 @@ class Routes implements Routes_Interface {
 
 		if ( 'adsense' === $source ) {
 			// Register the AdSense ad type if it's not already registered.
-			if ( ! defined( 'GADSENSE_OPT_NAME' ) ) {
-				define( 'GADSENSE_OPT_NAME', ADVADS_SLUG . '-adsense' );
-			}
-
 			if ( ! wp_advads_has_ad_type( 'adsense' ) ) {
 				wp_advads_register_ad_type( \AdvancedAds\Modules\AdSense\Types\Adsense::class );
 			}
@@ -191,7 +187,7 @@ class Routes implements Routes_Interface {
 				$adsense               = wp_advads()->settings_registry->store->get_store( 'adsense' );
 				$adsense               = is_array( $adsense ) ? $adsense : [];
 				$adsense['adsense-id'] = $pub;
-				update_option( GADSENSE_OPT_NAME, $adsense );
+				update_option( Constants::OPTION_ADSENSE, $adsense );
 			}
 
 			$format    = sanitize_text_field( (string) $request->get_param( 'adFormat' ) );

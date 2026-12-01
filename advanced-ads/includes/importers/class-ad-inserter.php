@@ -138,7 +138,7 @@ class Ad_Inserter extends Importer implements Interface_Importer {
 		<p class="text-base m-0">
 			<?php
 			/* translators: %d: number of ad blocks */
-			printf( __( 'We found Ad Inserter configuration with <strong>%d ad blocks</strong>.', 'advanced-ads' ), count( $blocks ) ); // phpcs:ignore
+			printf( wp_kses( __( 'We found Ad Inserter configuration with <strong>%d ad blocks</strong>.', 'advanced-ads' ), WordPress::allowed_html( 'strong' ) ), absint( count( $blocks ) ) );
 			?>
 		</p>
 		<p><label><input type="checkbox" name="ai_import[blocks]" checked="checked" /> <?php esc_html_e( 'Import Ad Blocks', 'advanced-ads' ); ?></label></p>
@@ -153,7 +153,7 @@ class Ad_Inserter extends Importer implements Interface_Importer {
 	 */
 	public function import() {
 		$count       = 0;
-		$what        = Params::post( 'ai_import', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+		$what        = map_deep( Params::post( 'ai_import', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ), 'sanitize_key' );
 		$history_key = $this->generate_history_key();
 
 		if ( isset( $what['blocks'] ) ) {

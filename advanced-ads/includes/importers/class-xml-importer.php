@@ -15,9 +15,9 @@ use AdvancedAds\Constants;
 use AdvancedAds\Framework\Utilities\Arr;
 use AdvancedAds\Framework\Utilities\Params;
 use AdvancedAds\Interfaces\Importer as Interface_Importer;
+use AdvancedAds\Utilities\Conditional;
 use AdvancedAds\Utilities\WordPress;
 use Exception;
-use XML_Encoder;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -133,11 +133,11 @@ class XML_Importer extends Importer implements Interface_Importer {
 	public function import() {
 		switch ( Params::post( 'import_type' ) ) {
 			case 'xml_content':
-				if ( '' === Params::post( 'xml_textarea', '' ) ) {
+				if ( '' === Params::post( 'xml_textarea', '', FILTER_DEFAULT ) ) {
 					$this->messages[] = [ 'error', __( 'Please enter XML content', 'advanced-ads' ) ];
 					break;
 				}
-				$content = stripslashes( Params::post( 'xml_textarea' ) );
+				$content = stripslashes( (string) Params::post( 'xml_textarea', '', FILTER_DEFAULT ) );
 				$this->import_content( $content );
 				break;
 			case 'xml_file':
@@ -237,62 +237,32 @@ class XML_Importer extends Importer implements Interface_Importer {
 	 * @return bool false if error, true otherwise
 	 */
 	private function handle_upload() {
-		$uploads_dir = wp_upload_dir();
-		if ( ! empty( $uploads_dir['error'] ) ) {
-			$this->messages[] = [ 'error', $uploads_dir['error'] ];
-			return false;
-		}
-
-		$import_dir      = $uploads_dir['basedir'] . '/advads-import';
-		$this->import_id = $import_dir . '/' . md5( time() . NONCE_SALT );
-
-		if ( ! is_dir( $import_dir ) && ! wp_mkdir_p( $import_dir ) ) {
-			/* translators: %s import directory */
-			$this->messages[] = [ 'error', sprintf( __( 'Failed to create import directory <em>%s</em>', 'advanced-ads' ), $import_dir ) ];
-			return false;
-		}
-
-		if ( ! is_writable( $import_dir ) ) {
-			/* translators: %s import directory */
-			$this->messages[] = [ 'error', sprintf( __( 'Import directory is not writable: <em>%s</em>', 'advanced-ads' ), $import_dir ) ];
-			return false;
-		}
-
-		if ( ! @file_exists( $import_dir . '/index.php' ) ) {
-			@touch( $import_dir . '/index.php' );
-		}
-
 		if ( ! isset( $_FILES['import'] ) ) {
 			$this->messages[] = [ 'error', __( 'File is empty, uploads are disabled or post_max_size is smaller than upload_max_filesize in php.ini', 'advanced-ads' ) ];
 			return false;
 		}
 
-		$file = $_FILES['import'];
+		// XML is not an allowed upload type in core, so check the extension here and skip core's type test below.
+		if ( 'xml' !== strtolower( pathinfo( sanitize_file_name( $_FILES['import']['name'] ?? '' ), PATHINFO_EXTENSION ) ) ) {
+			$this->messages[] = [ 'error', __( 'Please choose an XML file.', 'advanced-ads' ) ];
+			return false;
+		}
 
-		// determine if uploaded file exceeds space quota.
-		$file = apply_filters( 'wp_handle_upload_prefilter', $file );
+		$upload = wp_handle_upload(
+			$_FILES['import'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_handle_upload() validates the upload.
+			[
+				'test_form' => false,
+				'test_type' => false,
+			]
+		);
 
-		if ( ! empty( $file['error'] ) ) {
+		if ( ! empty( $upload['error'] ) ) {
 			/* translators: %s error in file */
-			$this->messages[] = [ 'error', sprintf( __( 'Failed to upload file, error: <em>%s</em>', 'advanced-ads' ), $file['error'] ) ];
+			$this->messages[] = [ 'error', sprintf( __( 'Failed to upload file, error: <em>%s</em>', 'advanced-ads' ), esc_html( $upload['error'] ) ) ];
 			return false;
 		}
 
-		if ( ! ( $file['size'] > 0 ) ) {
-			$this->messages[] = [ 'error', __( 'File is empty.', 'advanced-ads' ), $file['error'] ];
-			return false;
-		}
-
-		if ( ! is_uploaded_file( $file['tmp_name'] ) || ! @ move_uploaded_file( $file['tmp_name'], $this->import_id ) || ! is_readable( $this->import_id  ) ) {
-			/* translators: %s import id */
-			$this->messages[] = [ 'error', sprintf( __( 'The file could not be created: <em>%s</em>. This is probably a permissions problem', 'advanced-ads' ), $this->import_id ) ];
-			return false;
-		}
-
-		// Set correct file permissions.
-		$stat  = stat( dirname( $import_dir ) );
-		$perms = $stat['mode'] & 0000666;
-		@ chmod( $this->import_id, $perms );
+		$this->import_id = $upload['file'];
 
 		// cleanup in case of failed import.
 		wp_schedule_single_event( time() + 10 * MINUTE_IN_SECONDS, 'advanced-ads-cleanup-import-file', [ $this->import_id ] );
@@ -698,17 +668,19 @@ class XML_Importer extends Importer implements Interface_Importer {
 	 * @return void
 	 */
 	private function import_options( $decoded ): void {
+		// Settings may only be changed by users who can manage them.
+		if ( ! Conditional::user_can( 'advanced_ads_manage_options' ) ) {
+			return;
+		}
+
 		if ( isset( $decoded['options'] ) && is_array( $decoded['options'] ) ) {
 			$count_options = 0;
 
+			$allowed_options = Plugin_Exporter::get_exportable_option_names();
+
 			foreach ( $decoded['options'] as $option_name => $imported_option ) {
-				// Ignore options not belonging to advanced ads.
-				if (
-					0 !== strpos( $option_name, 'advads-' )
-					&& 0 !== strpos( $option_name, 'advads_' )
-					&& 0 !== strpos( $option_name, 'advanced-ads' )
-					&& 0 !== strpos( $option_name, 'advanced_ads' )
-				) {
+				// Only options that the exporter (and add-ons via advanced-ads-export-options) know about.
+				if ( ! in_array( (string) $option_name, $allowed_options, true ) ) {
 					continue;
 				}
 
@@ -717,6 +689,12 @@ class XML_Importer extends Importer implements Interface_Importer {
 				if ( ! is_array( $imported_option ) ) {
 					$imported_option = [];
 				}
+
+				// Same rule as the Settings screen, which shows this field only to these users.
+				if ( ADVADS_SLUG === $option_name && ! current_user_can( 'unfiltered_html' ) && ! is_super_admin() ) {
+					unset( $imported_option['allow-unfiltered-html'] );
+				}
+
 				if ( ! is_array( $existing_option ) ) {
 					$existing_option = [];
 				}

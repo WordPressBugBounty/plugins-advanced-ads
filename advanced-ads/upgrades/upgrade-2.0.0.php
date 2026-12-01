@@ -9,6 +9,8 @@
 
 use AdvancedAds\Constants;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Check for existing placements in posts.
  *
@@ -22,24 +24,14 @@ function advads_get_existing_placement_posts( $slugs ): array {
 	foreach ( $slugs as &$slug ) {
 		$slug = sanitize_title_for_query( $slug );
 		$slug = str_replace( '_', '-', $slug );
-		$slug = esc_sql( $slug );
 	}
 
-	$in_string = "'" . implode( "','", $slugs ) . "'";
-
-	// phpcs:disable
 	$posts = $wpdb->get_results(
 		$wpdb->prepare(
-			"
-				SELECT ID, post_name
-				FROM $wpdb->posts
-				WHERE post_name IN ($in_string)
-				AND post_type = %s
-			",
-			Constants::POST_TYPE_PLACEMENT
+			"SELECT ID, post_name FROM $wpdb->posts WHERE post_name IN (" . implode( ',', array_fill( 0, count( $slugs ), '%s' ) ) . ') AND post_type = %s',
+			...array_merge( $slugs, [ Constants::POST_TYPE_PLACEMENT ] )
 		)
 	);
-	// phpcs:enable
 
 	return empty( $posts ) ? [] : wp_list_pluck( $posts, 'ID', 'post_name' );
 }

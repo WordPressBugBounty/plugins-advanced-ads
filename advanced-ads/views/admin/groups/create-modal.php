@@ -5,6 +5,9 @@
  * @package AdvancedAds
  * @author  Advanced Ads <info@wpadvancedads.com>
  */
+
+defined( 'ABSPATH' ) || exit;
+
 global $wp_list_table;
 
 use AdvancedAds\Entities;

@@ -71,10 +71,13 @@ class Quick_Bulk_Edit {
 	 * @return void
 	 */
 	public function save_bulk_edit(): void {
-		// Not bulk edit, not ads or not enough permissions.
+		if ( ! wp_verify_nonce( sanitize_text_field( Params::get( '_wpnonce', '', FILTER_SANITIZE_FULL_SPECIAL_CHARS ) ), 'bulk-posts' ) ) {
+			return;
+		}
+
+		// Not ads or not enough permissions.
 		if (
-			! wp_verify_nonce( sanitize_key( Params::get( '_wpnonce', '', FILTER_SANITIZE_FULL_SPECIAL_CHARS ) ), 'bulk-posts' )
-			|| Constants::POST_TYPE_AD !== sanitize_key( Params::get( 'post_type' ) )
+			Constants::POST_TYPE_AD !== sanitize_key( Params::get( 'post_type' ) )
 			|| ! current_user_can( 'advanced_ads_edit_ads' )
 		) {
 			return;
@@ -108,7 +111,7 @@ class Quick_Bulk_Edit {
 			static function ( $ad ) {
 				return wp_advads_get_ad( absint( $ad ) );
 			},
-			wp_unslash( Params::get( 'post', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ) )
+			array_filter( (array) Params::get( 'post', [], FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY ) )
 		);
 
 		$this->persist_bulk_edit(
@@ -186,11 +189,11 @@ class Quick_Bulk_Edit {
 	 * @return void
 	 */
 	public function save_quick_edits( $id ): void {
-		// Not inline edit, or no permission.
-		if (
-			! wp_verify_nonce( sanitize_key( Params::post( '_inline_edit' ) ), 'inlineeditnonce' ) ||
-			! current_user_can( 'advanced_ads_edit_ads' )
-		) {
+		if ( ! wp_verify_nonce( sanitize_text_field( Params::post( '_inline_edit' ) ), 'inlineeditnonce' ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'advanced_ads_edit_ads' ) ) {
 			return;
 		}
 

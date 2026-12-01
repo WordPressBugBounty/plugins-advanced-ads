@@ -67,8 +67,8 @@
 	margin: 0;
 }
 
-/* jQueryUI autocomplete */
-.ui-menu-item:hover {
+/* jQueryUI autocomplete — only our condition pickers (advads-ui-autocomplete). */
+.advads-ui-autocomplete .ui-menu-item:hover {
 	border: 1px solid #999;
 	background: #dadada;
 	color: #212121;

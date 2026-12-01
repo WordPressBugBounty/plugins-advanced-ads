@@ -310,12 +310,30 @@ class List_Filters implements Integration_Interface {
 	}
 
 	/**
+	 * The ad list filter values from the request, sanitized — only the keys the filters read.
+	 *
+	 * @return array<string, string>
+	 */
+	private function get_filter_request(): array {
+		$request = [];
+
+		foreach ( [ 'post_status', 'author', 'adgroup', 'adtype', 'adsize', 'addate', 'taxonomy', 'term' ] as $key ) {
+			$value = Params::request( $key, null );
+			if ( is_scalar( $value ) ) {
+				$request[ $key ] = sanitize_text_field( (string) $value );
+			}
+		}
+
+		return $request;
+	}
+
+	/**
 	 * Whether custom list filters require loading every ad into PHP — author / post_status / search are left to WP_Query, but add-ons that filter in `advanced-ads-ad-list-filter` and need the full set can force this via `advanced-ads-ad-list-needs-unpaginated-results`.
 	 *
 	 * @return bool
 	 */
 	private function needs_unpaginated_results(): bool {
-		$request = wp_unslash( $_REQUEST ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$request = $this->get_filter_request();
 
 		foreach ( [ 'adgroup', 'adtype', 'adsize', 'addate' ] as $key ) {
 			if ( isset( $request[ $key ] ) && '' !== (string) $request[ $key ] ) {
@@ -425,7 +443,7 @@ class List_Filters implements Integration_Interface {
 	 */
 	private function ad_filters( $posts, &$the_query ) {
 		$using_original = true;
-		$request        = wp_unslash( $_REQUEST ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$request        = $this->get_filter_request();
 
 		/**
 		 *  Filter post status

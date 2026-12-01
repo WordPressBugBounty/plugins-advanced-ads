@@ -5,8 +5,9 @@
  * @package AdvancedAds
  */
 
-use AdvancedAds\Utilities\Data;
+use AdvancedAds\Rest\Tutorials_Feed;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-widget-wrapper">
 	<div class="manual-wrapper">
@@ -31,14 +32,14 @@ use AdvancedAds\Utilities\Data;
 		<h3><?php esc_html_e( 'Latest Tutorials', 'advanced-ads' ); ?></h3>
 	</div>
 
-	<?php Data::display_rss_feed(); ?>
+	<?php Tutorials_Feed::render_placeholder(); ?>
 </div>
 
 <footer>
 	<?php
 	printf(
 		/* translators: %1$s is the opening <a> tag, %2$s is the closing </a> tag. */
-		esc_html__( '%1$sThank the developer with a &#9733;&#9733;&#9733;&#9733;&#9733; review on wordpress.org%2$s', 'advanced-ads' ),
+		esc_html__( '%1$sThank the developer with a review on wordpress.org%2$s', 'advanced-ads' ),
 		'<a href="' . esc_url( 'https://wordpress.org/support/plugin/advanced-ads/reviews/#new-post' ) . '" target="_blank">',
 		'<span aria-hidden="true" class="dashicons dashicons-external"></span></a>'
 	);

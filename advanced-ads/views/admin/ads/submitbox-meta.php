@@ -15,6 +15,9 @@
  * @var WP_Locale $wp_locale WordPress locale object for month names.
  */
 
+use AdvancedAds\Utilities\WordPress;
+
+defined( 'ABSPATH' ) || exit;
 ?>
 <div id="advanced-ads-expiry-date" class="misc-pub-section curtime misc-pub-curtime">
 	<label onclick="advads_toggle_box('#advanced-ads-expiry-date-enable', '#advanced-ads-expiry-date .inner')">
@@ -45,17 +48,18 @@
 		?>
 		<fieldset class="advads-timestamp">
 				<?php
-				// phpcs:disable
-				printf(
-					/* translators: %1$s month, %2$s day, %3$s year, %4$s hour, %5$s minute. */
-					_x( '%1$s %2$s, %3$s @ %4$s %5$s', 'order of expiry date fields 1: month, 2: day, 3: year, 4: hour, 5: minute', 'advanced-ads' ),
-					$month_field,
-					$day_field,
-					$year_field,
-					$hour_field,
-					$minute_field
+				echo wp_kses(
+					sprintf(
+						/* translators: %1$s month, %2$s day, %3$s year, %4$s hour, %5$s minute. */
+						_x( '%1$s %2$s, %3$s @ %4$s %5$s', 'order of expiry date fields 1: month, 2: day, 3: year, 4: hour, 5: minute', 'advanced-ads' ),
+						$month_field,
+						$day_field,
+						$year_field,
+						$hour_field,
+						$minute_field
+					),
+					WordPress::allowed_html( 'date-fields' )
 				);
-				// phpcs:enable
 				?>
 		</fieldset>
 		(<?php echo esc_html( Advanced_Ads_Utils::get_timezone_name() ); ?>)

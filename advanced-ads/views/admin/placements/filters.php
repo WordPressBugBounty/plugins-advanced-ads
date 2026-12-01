@@ -9,6 +9,7 @@
  * @var string $current_type Currently filtered placement type.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <label class="screen-reader-text" for="advads_filter_placement_type">
 	<?php esc_html_e( 'Placement Type', 'advanced-ads' ); ?>

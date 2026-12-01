@@ -15,6 +15,8 @@ use AdvancedAds\Framework\Utilities\Params;
 use AdvancedAds\Modules\Privacy\Utils as PrivacyUtils;
 use AdvancedAds\Utilities\Conditional;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class Admin.
  */

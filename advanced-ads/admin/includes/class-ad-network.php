@@ -11,6 +11,8 @@ use AdvancedAds\Abstracts\Ad;
 use AdvancedAds\Utilities\Conditional;
 use AdvancedAds\Framework\Utilities\Params;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class Advanced_Ads_Ad_Network
  */
@@ -185,7 +187,7 @@ abstract class Advanced_Ads_Ad_Network {
 			$this->send_ajax_error_response_and_die( __( 'You don\'t have the permission to manage ads.', 'advanced-ads' ) );
 		}
 
-		$nonce = Params::request( 'nonce', '' );
+		$nonce = sanitize_text_field( Params::request( 'nonce', '' ) );
 		if ( ! wp_verify_nonce( $nonce, $this->get_nonce_action() ) ) {
 			$this->send_ajax_error_response_and_die( __( 'You sent an invalid request.', 'advanced-ads' ) );
 		}
@@ -229,7 +231,6 @@ abstract class Advanced_Ads_Ad_Network {
 	 */
 	public function toggle_idle_ads() {
 		$this->ajax_security_checks();
-		global $external_ad_unit_id;
 		$hide_idle_ads       = Params::post( 'hide' );
 		$external_ad_unit_id = Params::post( 'ad_unit_id', '' );
 		if ( ! $external_ad_unit_id ) {
@@ -237,7 +238,7 @@ abstract class Advanced_Ads_Ad_Network {
 		}
 		ob_start();
 
-		$this->print_external_ads_list( $hide_idle_ads );
+		$this->print_external_ads_list( $hide_idle_ads, $external_ad_unit_id );
 		$ad_selector = ob_get_clean();
 
 		$response = [

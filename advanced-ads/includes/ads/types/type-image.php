@@ -277,9 +277,9 @@ class Image implements Ad_Type {
 		}
 
 		$style = apply_filters( 'advanced-ads-ad-image-tag-style', $style );
-		$style = '' !== $style ? 'style="' . $style . '"' : '';
+		$style = '' !== $style ? 'style="' . esc_attr( $style ) . '"' : '';
 
-		$more_attributes  = apply_filters( 'advanced-ads-ad-image-tag-attributes', $more_attributes );
+		$more_attributes  = self::escape_attributes( apply_filters( 'advanced-ads-ad-image-tag-attributes', $more_attributes ) );
 		$more_attributes .= ' ' . $hwstring . ' ' . $style;
 		$img              = sprintf( '<img src="%s" alt="%s" %s />', esc_url( $src ), esc_attr( $alt ), $more_attributes );
 
@@ -295,5 +295,30 @@ class Image implements Ad_Type {
 		}
 
 		echo $img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+
+	/**
+	 * Rebuild an attribute string with every name and value escaped — it includes srcset/sizes and filtered attributes.
+	 *
+	 * @param string $attributes Attribute string, e.g. ' srcset="…" class="…"'.
+	 *
+	 * @return string
+	 */
+	private static function escape_attributes( $attributes ): string {
+		$escaped = '';
+
+		foreach ( wp_kses_hair( (string) $attributes, wp_allowed_protocols() ) as $name => $attribute ) {
+			$name = sanitize_key( $name );
+			// Skip empty names and event handlers (onload, onerror, …).
+			if ( '' === $name || 0 === strpos( $name, 'on' ) ) {
+				continue;
+			}
+
+			$escaped .= 'y' === $attribute['vless']
+				? ' ' . $name
+				: ' ' . $name . '="' . esc_attr( $attribute['value'] ) . '"';
+		}
+
+		return $escaped;
 	}
 }

@@ -1,4 +1,7 @@
 <?php // phpcs:ignoreFilename
+
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class Advanced_Ads_Utils
  */

@@ -70,7 +70,7 @@ class Groups implements Routes_Interface {
 	public function delete( $request ): array {
 		$payload = json_decode( $request->get_body(), true );
 
-		if ( ! wp_verify_nonce( $payload['nonce'], "delete-tag_{$payload['id']}" ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( $payload['nonce'] ?? '' ), 'delete-tag_' . absint( $payload['id'] ?? 0 ) ) ) {
 			return [ 'error' => esc_html__( 'Sorry, you are not allowed to access this feature.', 'advanced-ads' ) ];
 		}
 
@@ -93,7 +93,7 @@ class Groups implements Routes_Interface {
 	public function create( $request ): array {
 		$payload = $this->get_payload( $request );
 
-		if ( ! wp_verify_nonce( $payload['nonce'], 'advads-create-group' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( $payload['nonce'] ?? '' ), 'advads-create-group' ) ) {
 			return [ 'error' => esc_html__( 'Invalid nonce', 'advanced-ads' ) ];
 		}
 
@@ -132,7 +132,7 @@ class Groups implements Routes_Interface {
 	public function update( $request ): array {
 		$payload = $this->get_payload( $request );
 
-		if ( ! wp_verify_nonce( $payload['nonce'] ?? '', 'advads-update-group' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( $payload['nonce'] ?? '' ), 'advads-update-group' ) ) {
 			return [ 'error' => esc_html__( 'Invalid nonce', 'advanced-ads' ) ];
 		}
 

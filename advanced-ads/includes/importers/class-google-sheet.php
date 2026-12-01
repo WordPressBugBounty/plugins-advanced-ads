@@ -97,25 +97,25 @@ class Google_Sheet extends Importer implements Interface_Importer {
 					<?php foreach ( $this->sheet_ads as $index => $ad ) : ?>
 					<tr>
 						<td>
-							<input type="checkbox" name="google_ads[<?php echo $index; ?>][enabled]" value="1"<?php checked( true, $ad['is_active'] ); ?>>
-							<input type="hidden" name="google_ads[<?php echo $index; ?>][ad_unit]" value="<?php echo $ad['ad_unit']; ?>">
-							<input type="hidden" name="google_ads[<?php echo $index; ?>][placement]" value="<?php echo $ad['placement']; ?>">
-							<input type="hidden" name="google_ads[<?php echo $index; ?>][placement_conditions]" value="<?php echo $ad['placement_conditions']; ?>">
-							<input type="hidden" name="google_ads[<?php echo $index; ?>][in_content_position]" value="<?php echo $ad['in_content_position']; ?>">
-							<input type="hidden" name="google_ads[<?php echo $index; ?>][in_content_element]" value="<?php echo $ad['in_content_element']; ?>">
-							<input type="hidden" name="google_ads[<?php echo $index; ?>][in_content_count]" value="<?php echo $ad['in_content_count']; ?>">
-							<input type="hidden" name="google_ads[<?php echo $index; ?>][in_content_repeat]" value="<?php echo $ad['in_content_repeat']; ?>">
+							<input type="checkbox" name="google_ads[<?php echo esc_attr( $index ); ?>][enabled]" value="1"<?php checked( true, $ad['is_active'] ); ?>>
+							<input type="hidden" name="google_ads[<?php echo esc_attr( $index ); ?>][ad_unit]" value="<?php echo esc_attr( $ad['ad_unit'] ); ?>">
+							<input type="hidden" name="google_ads[<?php echo esc_attr( $index ); ?>][placement]" value="<?php echo esc_attr( $ad['placement'] ); ?>">
+							<input type="hidden" name="google_ads[<?php echo esc_attr( $index ); ?>][placement_conditions]" value="<?php echo esc_attr( $ad['placement_conditions'] ); ?>">
+							<input type="hidden" name="google_ads[<?php echo esc_attr( $index ); ?>][in_content_position]" value="<?php echo esc_attr( $ad['in_content_position'] ); ?>">
+							<input type="hidden" name="google_ads[<?php echo esc_attr( $index ); ?>][in_content_element]" value="<?php echo esc_attr( $ad['in_content_element'] ); ?>">
+							<input type="hidden" name="google_ads[<?php echo esc_attr( $index ); ?>][in_content_count]" value="<?php echo esc_attr( $ad['in_content_count'] ); ?>">
+							<input type="hidden" name="google_ads[<?php echo esc_attr( $index ); ?>][in_content_repeat]" value="<?php echo esc_attr( $ad['in_content_repeat'] ); ?>">
 						</td>
-						<td><?php echo $ad['ad_unit']; ?></td>
+						<td><?php echo esc_html( $ad['ad_unit'] ); ?></td>
 						<td>
-							<select name="google_ads[<?php echo $index; ?>][device]">
+							<select name="google_ads[<?php echo esc_attr( $index ); ?>][device]">
 							<option value="all"<?php selected( $ad['device'], 'all' ); ?>><?php esc_html_e( 'All', 'advanced-ads' ); ?></option>
 								<option value="desktop"<?php selected( $ad['device'], 'desktop' ); ?>><?php esc_html_e( 'Desktop', 'advanced-ads' ); ?></option>
 								<option value="mobile"<?php selected( $ad['device'], 'mobile' ); ?>><?php esc_html_e( 'Mobile', 'advanced-ads' ); ?></option>
 							</select>
 						</td>
-						<td><?php echo $ad['placement']; ?></td>
-						<td><?php echo $ad['placement_conditions']; ?></td>
+						<td><?php echo esc_html( $ad['placement'] ); ?></td>
+						<td><?php echo esc_html( $ad['placement_conditions'] ); ?></td>
 					</tr>
 					<?php endforeach; ?>
 				</tbody>
@@ -132,7 +132,7 @@ class Google_Sheet extends Importer implements Interface_Importer {
 	 */
 	public function import() {
 		// Final import create ads.
-		$google_ads = Params::post( 'google_ads', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+		$google_ads = map_deep( Params::post( 'google_ads', [], FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ), 'sanitize_text_field' );
 		if ( $google_ads ) {
 			return $this->create_ads( $google_ads );
 		}
@@ -238,7 +238,7 @@ class Google_Sheet extends Importer implements Interface_Importer {
 
 			$ad = wp_advads_create_new_ad( 'plain' );
 			$ad->set_title( '[Migrated from Googlesheet] Ad # ' . $data['ad_unit'] );
-			$ad->set_content( sprintf( '<pubguru data-pg-ad="%s"></pubguru>', $data['ad_unit'] ) );
+			$ad->set_content( sprintf( '<pubguru data-pg-ad="%s"></pubguru>', esc_attr( $data['ad_unit'] ) ) );
 
 			if ( 'all' !== $data['device'] ) {
 				$ad->set_visitor_conditions(

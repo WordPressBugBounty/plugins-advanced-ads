@@ -10,6 +10,8 @@
 use AdvancedAds\Utilities\WordPress;
 use AdvancedAds\Framework\Utilities\Params;
 
+defined( 'ABSPATH' ) || exit;
+
 $bytes      = apply_filters( 'import_upload_size_limit', wp_max_upload_size() );
 $size       = size_format( $bytes );
 $upload_dir = wp_upload_dir();
@@ -62,12 +64,12 @@ $upload_dir = wp_upload_dir();
 					<?php if ( ! empty( $upload_dir['error'] ) ) : ?>
 						<p class="advads-notice-inline advads-error">
 							<?php esc_html_e( 'Before you can upload your import file, you will need to fix the following error:', 'advanced-ads' ); ?>
-							<strong><?php echo $upload_dir['error']; // phpcs:ignore ?>guu</strong>
+							<strong><?php echo esc_html( $upload_dir['error'] ); ?></strong>
 						</p>
 					<?php else : ?>
 						<p>
-							<input type="file" id="upload" name="import" size="25" /> (<?php /* translators: %s maximum size allowed */ printf( __( 'Maximum size: %s', 'advanced-ads' ), $size ); // phpcs:ignore ?>)
-							<input type="hidden" name="max_file_size" value="<?php echo $bytes; // phpcs:ignore ?>" />
+							<input type="file" id="upload" name="import" size="25" /> (<?php /* translators: %s maximum size allowed */ printf( esc_html__( 'Maximum size: %s', 'advanced-ads' ), esc_html( $size ) ); ?>)
+							<input type="hidden" name="max_file_size" value="<?php echo absint( $bytes ); ?>" />
 						</p>
 					<?php endif; ?>
 				</div>

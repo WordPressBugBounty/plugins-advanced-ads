@@ -12,6 +12,8 @@ use AdvancedAds\Framework\Interfaces\Integration_Interface;
 use AdvancedAds\Modules\Privacy\Utils as PrivacyUtils;
 use AdvancedAds\Utilities\Conditional;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class Frontend.
  */

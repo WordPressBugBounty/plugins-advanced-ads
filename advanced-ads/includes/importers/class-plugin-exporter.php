@@ -16,7 +16,6 @@ use AdvancedAds\Options;
 use AdvancedAds\Utilities\Conditional;
 use Exception;
 use WP_Error;
-use XML_Encoder;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -53,7 +52,7 @@ class Plugin_Exporter {
 			return new WP_Error( 'no_permission', __( 'User dont have premission to export.', 'advanced-ads' ) );
 		}
 
-		$this->options = Params::post( 'content', false, FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+		$this->options = map_deep( Params::post( 'content', false, FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ), 'sanitize_key' );
 		if ( empty( $this->options ) ) {
 			return new WP_Error( 'no_option_selected', __( 'No content option selected to export.', 'advanced-ads' ) );
 		}
@@ -188,26 +187,41 @@ class Plugin_Exporter {
 	}
 
 	/**
+	 * Base option map for export / import allowlisting.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_base_export_options(): array {
+		return [
+			ADVADS_SLUG                          => get_option( ADVADS_SLUG ),
+			'advanced-ads-privacy'               => get_option( 'advanced-ads-privacy' ),
+			Constants::OPTION_ADBLOCKER_SETTINGS => Options::instance()->get( 'adblocker', [] ),
+			Constants::OPTION_ADSENSE            => get_option( Constants::OPTION_ADSENSE ),
+		];
+	}
+
+	/**
+	 * Option names allowed for export and XML import (after `advanced-ads-export-options`).
+	 *
+	 * @return list<string>
+	 */
+	public static function get_exportable_option_names(): array {
+		/**
+		 * Filters the list of options to be exported / import-allowlisted.
+		 *
+		 * @param array<string, mixed> $options An array of options keyed by option name.
+		 */
+		return array_keys( (array) apply_filters( 'advanced-ads-export-options', self::get_base_export_options() ) );
+	}
+
+	/**
 	 * Process options
 	 *
 	 * @return void
 	 */
 	private function process_options(): void {
-		/**
-		 * Filters the list of options to be exported.
-		 *
-		 * @param array<string, mixed> $options An array of options
-		 */
 		$this->data['options'] = array_filter(
-			apply_filters(
-				'advanced-ads-export-options',
-				[
-					ADVADS_SLUG                          => get_option( ADVADS_SLUG ),
-					GADSENSE_OPT_NAME                    => get_option( GADSENSE_OPT_NAME ),
-					'advanced-ads-privacy'               => get_option( 'advanced-ads-privacy' ),
-					Constants::OPTION_ADBLOCKER_SETTINGS => Options::instance()->get( 'adblocker', [] ),
-				]
-			)
+			apply_filters( 'advanced-ads-export-options', self::get_base_export_options() )
 		);
 	}
 

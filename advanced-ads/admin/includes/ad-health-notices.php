@@ -26,6 +26,8 @@
  * @since   1.x.x
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $advanced_ads_ad_health_notices = apply_filters(
 	'advanced-ads-ad-health-notices',
 	[
@@ -95,7 +97,7 @@ $advanced_ads_ad_health_notices = apply_filters(
 				. sprintf(
 					/* translators: %s is a target URL. */
 					__( 'Please <a href="%s">add valid license keys</a>.', 'advanced-ads' ),
-					\AdvancedAds\License\License_Utils::admin_screen_url()
+					admin_url( 'admin.php?page=advanced-ads-app&path=/license' )
 				),
 			'type'    => 'problem',
 			'hide'    => false,

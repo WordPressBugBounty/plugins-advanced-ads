@@ -9,6 +9,8 @@
 
 use AdvancedAds\Framework\Utilities\Params;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Check if the current request is an AMP request.
  *

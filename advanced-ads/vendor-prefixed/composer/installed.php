@@ -1,0 +1,52 @@
+<?php return array(
+    'root' => array(
+        'name' => 'advanced-ads/advanced-ads',
+        'pretty_version' => '1.48.2',
+        'version' => '1.48.2.0',
+        'reference' => null,
+        'type' => 'wordpress-plugin',
+        'install_path' => __DIR__ . '/../../',
+        'aliases' => array(),
+        'dev' => false,
+    ),
+    'versions' => array(
+        'advanced-ads/advanced-ads' => array(
+            'pretty_version' => '1.48.2',
+            'version' => '1.48.2.0',
+            'reference' => null,
+            'type' => 'wordpress-plugin',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'advanced-ads/framework' => array(
+            'pretty_version' => 'dev-main',
+            'version' => 'dev-main',
+            'reference' => '3f101816d2a89e9dfd3580b6ee6472aa886d7023',
+            'type' => 'wordpress-plugin',
+            'install_path' => __DIR__ . '/../advanced-ads/framework',
+            'aliases' => array(
+                0 => '9999999-dev',
+            ),
+            'dev_requirement' => false,
+        ),
+        'mobiledetect/mobiledetectlib' => array(
+            'pretty_version' => '3.74.3',
+            'version' => '3.74.3.0',
+            'reference' => '39582ab62f86b40e4edb698159f895929a29c346',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../mobiledetect/mobiledetectlib',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'woocommerce/action-scheduler' => array(
+            'pretty_version' => '4.2.0',
+            'version' => '4.2.0.0',
+            'reference' => '9e2c6b02e89652bade4445ea2ca5fb12e0fa7242',
+            'type' => 'wordpress-plugin',
+            'install_path' => __DIR__ . '/../woocommerce/action-scheduler',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+    ),
+);

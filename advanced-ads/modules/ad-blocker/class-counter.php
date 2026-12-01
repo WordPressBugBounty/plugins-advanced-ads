@@ -69,21 +69,12 @@ class Counter implements Integration_Interface {
 	}
 
 	/**
-	 * Whether the GA counter may load gtag.js.
+	 * Whether the GA counter may load gtag.js: only after the visitor accepted the privacy module's consent cookie.
 	 *
 	 * @return bool
 	 */
 	private function can_print_ga(): bool {
-		if ( ! wp_advads_is_module_active( 'privacy' ) ) {
-			return true;
-		}
-
-		$method = wp_advads_get_setting( 'consent-method' ) ?? '';
-		if ( 'custom' === $method ) {
-			return in_array( Privacy_Utils::parse_state(), [ 'accepted', 'not_needed' ], true );
-		}
-
-		return 'iab_tcf_20' !== $method;
+		return wp_advads_is_module_active( 'privacy' ) && 'accepted' === Privacy_Utils::parse_state();
 	}
 
 	/**

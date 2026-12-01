@@ -1,6 +1,6 @@
 <?php
 /**
- * Update guard — what a site with add-ons should know before Advanced Ads itself is updated, and when WordPress should not update it on its own.
+ * Update guard — what a site with add-ons should know before Advanced Ads itself is updated.
  *
  * @package AdvancedAds
  * @author  Advanced Ads <info@wpadvancedads.com>
@@ -26,7 +26,6 @@ class Update_Guard implements Integration_Interface {
 	 */
 	public function hooks(): void {
 		add_action( 'in_plugin_update_message-' . ADVADS_PLUGIN_BASENAME, [ $this, 'update_message' ], 10, 2 );
-		add_filter( 'auto_update_plugin', [ $this, 'hold_major_auto_update' ], 10, 2 );
 	}
 
 	/**
@@ -47,22 +46,6 @@ class Update_Guard implements Integration_Interface {
 		if ( $this->is_major_update_with_addons( (string) ( $response->new_version ?? '' ) ) ) {
 			echo ' <strong>' . esc_html__( 'This is a major update. Update your Advanced Ads add-ons to their latest versions first, and back up your site.', 'advanced-ads' ) . '</strong>';
 		}
-	}
-
-	/**
-	 * Keep WordPress from installing a major version of Advanced Ads on its own while add-ons are installed.
-	 *
-	 * @param bool|null $update Whether to update, null when undecided.
-	 * @param object    $item   The update offer.
-	 *
-	 * @return bool|null
-	 */
-	public function hold_major_auto_update( $update, $item ) {
-		if ( ADVADS_PLUGIN_BASENAME === ( $item->plugin ?? '' ) && $this->is_major_update_with_addons( (string) ( $item->new_version ?? '' ) ) ) {
-			return false;
-		}
-
-		return $update;
 	}
 
 	/**

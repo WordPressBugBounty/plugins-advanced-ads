@@ -11,6 +11,7 @@
 
 use AdvancedAds\Abstracts\Placement;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-usage advads-placement-usage-modal">
 	<h2>

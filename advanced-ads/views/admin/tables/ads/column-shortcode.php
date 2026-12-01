@@ -9,5 +9,6 @@
  * @var int $ad_id Ad id.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <input class="advads-ad-injection-shortcode" onclick="this.select();" value="[the_ad id=&quot;<?php echo esc_attr( $ad_id ); ?>&quot;]"/>

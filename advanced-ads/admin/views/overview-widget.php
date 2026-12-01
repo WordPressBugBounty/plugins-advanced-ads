@@ -1,9 +1,9 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div id="<?php echo esc_attr( $id ); ?>" class="postbox position-<?php echo esc_attr( $position ); ?>">
 	<?php if ( ! empty( $title ) ) : ?>
 		<h2>
 			<?php
-			// phpcs:ignore
-			echo $title;
+			echo wp_kses_post( $title );
 			?>
 		</h2>
 	<?php endif; ?>

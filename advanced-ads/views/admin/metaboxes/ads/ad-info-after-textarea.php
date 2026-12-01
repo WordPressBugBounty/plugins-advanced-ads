@@ -8,12 +8,12 @@
  * @since   1.48.2
  *
  * @var Ad $ad Ad instance.
- *
- * phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
  */
 
 use AdvancedAds\Utilities\Validation;
 use AdvancedAds\Abstracts\Ad;
+
+defined( 'ABSPATH' ) || exit;
 
 if ( defined( 'WP_DEBUG' ) && WP_DEBUG &&
 	( $error = Validation::is_valid_ad_dom( $ad ) ) ) : // phpcs:ignore ?>
@@ -36,7 +36,7 @@ if ( defined( 'WP_DEBUG' ) && WP_DEBUG &&
 			esc_url( admin_url( 'admin.php?page=advanced-ads-app&path=/support' ) )
 		);
 		?>
-		<span style="white-space:pre-wrap"><?php echo $error; ?></span>
+		<span style="white-space:pre-wrap"><?php echo esc_html( $error ); ?></span>
 	</p>
 	<?php
 endif;

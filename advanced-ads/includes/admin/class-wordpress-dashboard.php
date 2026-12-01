@@ -44,7 +44,7 @@ class WordPress_Dashboard implements Integration_Interface {
 	public function enqueue(): void {
 		// Early bail!!
 		$wp_screen = get_current_screen();
-		if ( 'dashboard' !== $wp_screen->id ) {
+		if ( ! $wp_screen || ! in_array( $wp_screen->id, [ 'dashboard', 'toplevel_page_advanced-ads' ], true ) ) {
 			return;
 		}
 

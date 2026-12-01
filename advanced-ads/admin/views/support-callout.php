@@ -7,6 +7,8 @@
  */
 
 use AdvancedAds\Utilities\Data;
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 <div id="advads-support-callout">

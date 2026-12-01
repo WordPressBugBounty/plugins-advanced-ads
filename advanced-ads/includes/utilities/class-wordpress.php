@@ -124,6 +124,81 @@ class WordPress {
 	}
 
 	/**
+	 * Named wp_kses() allowlists shared across views.
+	 *
+	 * @param string $set One of: svg, checkbox, date-fields, strong, link.
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	public static function allowed_html( string $set ): array {
+		$sets = [
+			'svg'         => [
+				'svg'  => [
+					'version'           => true,
+					'xmlns'             => true,
+					'xmlns:xlink'       => true,
+					'x'                 => true,
+					'y'                 => true,
+					'width'             => true,
+					'height'            => true,
+					'viewbox'           => true,
+					'enable-background' => true,
+					'xml:space'         => true,
+					'overflow'          => true,
+					'class'             => true,
+				],
+				'defs' => [],
+				'path' => [
+					'd'     => true,
+					'fill'  => true,
+					'class' => true,
+				],
+			],
+			'checkbox'    => [
+				'input' => [
+					'type'    => true,
+					'name'    => true,
+					'value'   => true,
+					'id'      => true,
+					'checked' => true,
+				],
+				'label' => [ 'for' => true ],
+			],
+			'date-fields' => [
+				'label'  => [],
+				'span'   => [ 'class' => true ],
+				'select' => [
+					'class' => true,
+					'name'  => true,
+				],
+				'option' => [
+					'value'    => true,
+					'selected' => true,
+				],
+				'input'  => [
+					'type'         => true,
+					'class'        => true,
+					'name'         => true,
+					'value'        => true,
+					'size'         => true,
+					'maxlength'    => true,
+					'autocomplete' => true,
+				],
+			],
+			'strong'      => [ 'strong' => [] ],
+			'link'        => [
+				'a' => [
+					'href'   => true,
+					'target' => true,
+					'rel'    => true,
+				],
+			],
+		];
+
+		return $sets[ $set ] ?? [];
+	}
+
+	/**
 	 * Retrieves the timezone of the site as a DateTimeZone object.
 	 *
 	 * @return DateTimeZone
@@ -343,7 +418,7 @@ class WordPress {
 			<?php
 			if ( $description ) :
 				// phpcs:ignore
-				echo '<p class="description">' . $description . '</p>'; // could include various HTML elements.
+				echo '<p class="description">' . wp_kses_post( $description ) . '</p>';
 			endif;
 
 			// place an upgrade link below the description if there is one.

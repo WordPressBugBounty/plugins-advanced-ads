@@ -11,6 +11,7 @@
 
 use AdvancedAds\Abstracts\Group;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <ul>
 	<li>

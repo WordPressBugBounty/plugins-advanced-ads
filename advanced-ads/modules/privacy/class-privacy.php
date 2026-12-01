@@ -2,6 +2,8 @@
 
 use AdvancedAds\Modules\Privacy\Utils;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Handles Advanced Ads privacy settings.
  *

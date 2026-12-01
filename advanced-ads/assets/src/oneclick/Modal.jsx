@@ -25,7 +25,7 @@ const selectOptions = {
 		data: ( params ) => {
 			return {
 				q: params.term,
-				action: 'search_posts',
+				action: 'advads_search_posts',
 				security: advancedAds.oneclick.security,
 			};
 		},
@@ -74,7 +74,7 @@ export default function Modal( { open, onClose } ) {
 				url: ajaxurl,
 				method: 'POST',
 				data: {
-					action: 'update_oneclick_preview',
+					action: 'advads_update_oneclick_preview',
 					security: advancedAds.oneclick.security,
 					method: localMethod,
 					page: localPage,
@@ -95,7 +95,7 @@ export default function Modal( { open, onClose } ) {
 				url: ajaxurl,
 				method: 'POST',
 				data: {
-					action: 'update_oneclick_preview',
+					action: 'advads_update_oneclick_preview',
 					security: advancedAds.oneclick.security,
 					method: localMethod,
 				},

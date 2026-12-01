@@ -12,6 +12,8 @@ use AdvancedAds\Abstracts\Ad;
 use AdvancedAds\Constants;
 use AdvancedAds\Modules\AdSense\Types\Ad_Adsense;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class Utils.
  */
@@ -113,20 +115,20 @@ class Utils {
 	/**
 	 * Get the ad selector markup
 	 *
-	 * @param bool $hide_idle_ads Whether to hide idle ads.
+	 * @param bool   $hide_idle_ads        Whether to hide idle ads.
+	 * @param string $external_ad_unit_id  Currently selected external ad unit ID.
 	 *
 	 * @return void
 	 */
-	public static function get_mapi_ad_selector( $hide_idle_ads = true ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- kept for existing callers.
-		global $closeable, $use_dashicons, $network, $ad_units, $display_slot_id;
+	public static function get_mapi_ad_selector( $hide_idle_ads = true, $external_ad_unit_id = '' ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- kept for existing callers.
+		$closeable           = true;
+		$use_dashicons       = false;
+		$network             = \Advanced_Ads_Network_Adsense::get_instance();
+		$ad_units            = $network->get_external_ad_units();
+		$display_slot_id     = true;
+		$pub_id              = self::get_adsense_id();
+		$external_ad_unit_id = (string) $external_ad_unit_id;
 
-		$closeable       = true;
-		$use_dashicons   = false;
-		$network         = \Advanced_Ads_Network_Adsense::get_instance();
-		$ad_units        = $network->get_external_ad_units();
-		$display_slot_id = true;
-		$pub_id          = self::get_adsense_id();
-
-		require_once ADVADS_ABSPATH . 'modules/gadsense/views/external-ads-list.php';
+		require ADVADS_ABSPATH . 'modules/gadsense/views/external-ads-list.php';
 	}
 }

@@ -11,16 +11,16 @@
  * @var string $tooltip_hwstring Width and height information for the larger version in the tooltip.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <span class="advads-ad-list-tooltip">
 	<span class="advads-ad-list-tooltip-content">
 		<?php
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $hwstring is not something we can escape.
-		printf( '<img src="%s" alt="%s" %s/>', esc_url( $src ), esc_attr( $alt ), $tooltip_hwstring );
+		echo wp_kses_post( sprintf( '<img src="%s" alt="%s" %s/>', esc_url( $src ), esc_attr( $alt ), $tooltip_hwstring ) );
 		?>
 	</span>
 <?php
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $hwstring is not something we can escape.
-	printf( '<img src="%s" alt="%s" %s/>', esc_url( $src ), esc_attr( $alt ), $preview_hwstring );
+	echo wp_kses_post( sprintf( '<img src="%s" alt="%s" %s/>', esc_url( $src ), esc_attr( $alt ), $preview_hwstring ) );
 ?>
 </span>

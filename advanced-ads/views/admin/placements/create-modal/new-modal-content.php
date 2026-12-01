@@ -8,6 +8,8 @@
  * @var string $placements_description Whether a placement already exists.
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( '' !== $placements_description ) : ?>
 	<p class="description">
 		<?php echo esc_html( $placements_description ); ?>

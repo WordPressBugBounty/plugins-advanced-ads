@@ -11,6 +11,8 @@ namespace AdvancedAds\Updater;
 
 use AdvancedAds\Framework\Utilities\Params;
 use AdvancedAds\Framework\Interfaces\Integration_Interface;
+use Plugin_Upgrader;
+use Automatic_Upgrader_Skin;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -50,7 +52,7 @@ class Rollback implements Integration_Interface {
 	public function get_usable_versions() {
 		$this->check_user_capabilities();
 
-		if ( ! wp_verify_nonce( Params::post( 'nonce', '', FILTER_SANITIZE_FULL_SPECIAL_CHARS ), 'advads-version-control' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( Params::post( 'nonce', '' ) ), 'advads-version-control' ) ) {
 			wp_send_json_error( 'Not authorized', 401 );
 		}
 
@@ -70,7 +72,7 @@ class Rollback implements Integration_Interface {
 	 */
 	public function install_plugin(): void {
 		$this->check_user_capabilities();
-		$nonce = sanitize_key( Params::post( 'version-control-nonce', '' ) );
+		$nonce = sanitize_text_field( Params::post( 'version-control-nonce', '' ) );
 
 		if ( ! wp_verify_nonce( $nonce, 'advads-version-control' ) ) {
 			wp_send_json_error( 'Not authorized', 401 );
@@ -109,7 +111,24 @@ class Rollback implements Integration_Interface {
 			);
 		}
 
-		$result = Installer::install_from_url( sanitize_url( $versions['versions'][ $version ] ), true );
+		$package_url = sanitize_url( (string) $versions['versions'][ $version ] );
+		if ( ! $this->is_allowed_package_url( $package_url ) ) {
+			wp_send_json_error(
+				[
+					'error_code'    => 'package_url_not_allowed',
+					'error_message' => __( 'Selected version is not available.', 'advanced-ads' ),
+				],
+				400
+			);
+		}
+
+		// Admin includes Plugin_Upgrader needs; not loaded during AJAX requests.
+		if ( ! function_exists( 'request_filesystem_credentials' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+		$result = ( new Plugin_Upgrader( new Automatic_Upgrader_Skin() ) )->install( $package_url, [ 'overwrite_package' => true ] );
 
 		// The upgrader answers false or null when it fails without naming a reason.
 		if ( ! $result ) {
@@ -224,7 +243,7 @@ class Rollback implements Integration_Interface {
 				++$minor_version_changes;
 			}
 
-			if ( $minor_version_changes <= self::MINOR_VERSION_COUNT ) {
+			if ( $minor_version_changes <= self::MINOR_VERSION_COUNT && $this->is_allowed_package_url( (string) $versions[ $number ] ) ) {
 				$results[ $number ] = $versions[ $number ];
 			}
 
@@ -237,6 +256,25 @@ class Rollback implements Integration_Interface {
 			'versions' => $results,
 			'order'    => array_keys( $results ),
 		];
+	}
+
+	/**
+	 * Whether a package URL is a WordPress.org plugin download.
+	 *
+	 * @param string $url Candidate package URL.
+	 *
+	 * @return bool
+	 */
+	private function is_allowed_package_url( string $url ): bool {
+		$parts = wp_parse_url( $url );
+		if ( ! is_array( $parts ) ) {
+			return false;
+		}
+
+		$scheme = strtolower( (string) ( $parts['scheme'] ?? '' ) );
+		$host   = strtolower( (string) ( $parts['host'] ?? '' ) );
+
+		return 'https' === $scheme && 'downloads.wordpress.org' === $host;
 	}
 
 	/**

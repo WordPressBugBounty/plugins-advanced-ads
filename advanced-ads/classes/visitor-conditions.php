@@ -2,6 +2,8 @@
 
 use AdvancedAds\Abstracts\Ad;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Visitor conditions under which to (not) show an ad
  *
@@ -314,7 +316,7 @@ class Advanced_Ads_Visitor_Conditions {
 		asort( $pro_conditions );
 
 		// the action to call using AJAX.
-		$action            = 'load_visitor_conditions_metabox';
+		$action            = 'advads_load_visitor_conditions_metabox';
 		$connector_default = 'and';
 
 		$empty_options = ! is_array( $set_conditions ) || ! count( $set_conditions );

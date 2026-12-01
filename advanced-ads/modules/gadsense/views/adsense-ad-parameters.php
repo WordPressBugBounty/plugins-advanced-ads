@@ -23,9 +23,7 @@
 use AdvancedAds\Modules\AdSense\Utils;
 use AdvancedAds\Modules\AdSense\Types\Ad_Adsense;
 
-if ( ! defined( 'WPINC' ) ) {
-	die();
-}
+defined( 'ABSPATH' ) || exit;
 
 $adsense_id   = Utils::get_adsense_id();
 $has_token    = \Advanced_Ads_AdSense_MAPI::has_token( $adsense_id );
@@ -46,10 +44,9 @@ if ( in_array( $unit_type, [ 'responsive', 'link-responsive', 'matched-content' 
  * Visibility of the conditional field rows. Resolved once here instead of repeating the same
  * expression inside every label and wrapper below.
  */
-$hidden        = ' style="display: none;"';
-$hide_resize   = ( ! $is_responsive || 2 > count( $sizing_array ) ) ? $hidden : '';
-$hide_in_feed  = $is_in_feed ? '' : $hidden;
-$hide_clearfix = $is_responsive ? '' : $hidden;
+$hide_resize   = ! $is_responsive || 2 > count( $sizing_array );
+$hide_in_feed  = ! $is_in_feed;
+$hide_clearfix = ! $is_responsive;
 
 // Warn when the slot ID looks like it contains the publisher ID.
 $slot_holds_pub_id = '' !== $pub_id
@@ -102,7 +99,7 @@ gadsenseData['msg']   = {
 	</div>
 	<?php
 	if ( $has_token && Advanced_Ads_Checks::php_version_minimum() ) {
-		Utils::get_mapi_ad_selector();
+		Utils::get_mapi_ad_selector( true, (string) ( $unit_id ?? $external_ad_unit_id ?? '' ) );
 	}
 
 	// The $network variable needs to be set for the view to work!
@@ -111,7 +108,6 @@ gadsenseData['msg']   = {
 	?>
 <?php endif; ?>
 <p id="adsense-ad-param-error"></p>
-<?php ob_start(); ?>
 <label for="unit-code" class="label"><?php esc_html_e( 'Ad Slot ID', 'advanced-ads' ); ?></label>
 <div>
 	<input type="text" name="unit-code" id="unit-code" value="<?php echo esc_attr( $unit_code ); ?>"/>
@@ -122,13 +118,10 @@ gadsenseData['msg']   = {
 		printf( esc_html__( 'Publisher ID: %s', 'advanced-ads' ), esc_html( $unit_pubid ) );
 		?>
 	<?php endif; ?>
-	<p id="advads-pubid-in-slot" class="advads-notice-inline advads-error"<?php echo $slot_holds_pub_id ? '' : $hidden; ?>><?php esc_html_e( 'The ad slot ID is either a number or empty and not the same as the publisher ID.', 'advanced-ads' ); ?></p>
+	<p id="advads-pubid-in-slot" class="advads-notice-inline advads-error"<?php echo $slot_holds_pub_id ? '' : ' style="display: none;"'; ?>><?php esc_html_e( 'The ad slot ID is either a number or empty and not the same as the publisher ID.', 'advanced-ads' ); ?></p>
 </div>
 <hr/>
 <?php
-$unit_code_markup = ob_get_clean();
-echo apply_filters( 'advanced-ads-gadsense-unit-code-markup', $unit_code_markup, $unit_code );
-
 if ( $pub_id_errors ) :
 	?>
 	<p>
@@ -166,8 +159,8 @@ if ( $pub_id_errors ) :
 	</p>
 <?php endif; ?>
 	<hr/>
-	<label class="label" for="ad-resize-type" id="resize-label"<?php echo $hide_resize; ?>><?php esc_html_e( 'Resizing', 'advanced-ads' ); ?></label>
-	<div<?php echo $hide_resize; ?>>
+	<label class="label" for="ad-resize-type" id="resize-label"<?php echo $hide_resize ? ' style="display: none;"' : ''; ?>><?php esc_html_e( 'Resizing', 'advanced-ads' ); ?></label>
+	<div<?php echo $hide_resize ? ' style="display: none;"' : ''; ?>>
 		<select name="ad-resize-type" id="ad-resize-type">
 			<?php foreach ( $sizing_array as $key => $desc ) : ?>
 				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $key, $unit_resize ); ?>><?php echo esc_html( $desc ); ?></option>
@@ -175,24 +168,24 @@ if ( $pub_id_errors ) :
 		</select>
 	</div>
 	<hr>
-	<label class="label advads-adsense-layout" for="ad-layout" id="advads-adsense-layout"<?php echo $hide_in_feed; ?>><?php esc_html_e( 'Layout', 'advanced-ads' ); ?></label>
-	<div<?php echo $hide_in_feed; ?>>
+	<label class="label advads-adsense-layout" for="ad-layout" id="advads-adsense-layout"<?php echo $hide_in_feed ? ' style="display: none;"' : ''; ?>><?php esc_html_e( 'Layout', 'advanced-ads' ); ?></label>
+	<div<?php echo $hide_in_feed ? ' style="display: none;"' : ''; ?>>
 		<input name="ad-layout" id="ad-layout" value="<?php echo esc_attr( $layout ?? '' ); ?>"/>
 	</div>
 	<hr>
-	<label class="label advads-adsense-layout-key" for="ad-layout-key" id="advads-adsense-layout-key"<?php echo $hide_in_feed; ?>><?php esc_html_e( 'Layout-Key', 'advanced-ads' ); ?></label>
-	<div<?php echo $hide_in_feed; ?>>
+	<label class="label advads-adsense-layout-key" for="ad-layout-key" id="advads-adsense-layout-key"<?php echo $hide_in_feed ? ' style="display: none;"' : ''; ?>><?php esc_html_e( 'Layout-Key', 'advanced-ads' ); ?></label>
+	<div<?php echo $hide_in_feed ? ' style="display: none;"' : ''; ?>>
 		<input type="text" name="ad-layout-key" id="ad-layout-key" value="<?php echo esc_attr( $layout_key ?? '' ); ?>"/>
 	</div>
 	<hr/>
-	<label for="advanced_ad[output][clearfix_before]" class="label clearfix-before"<?php echo $hide_clearfix; ?>><?php esc_html_e( 'Clearfix', 'advanced-ads' ); ?></label>
-	<div class="clearfix-before"<?php echo $hide_clearfix; ?>>
+	<label for="advanced_ad[output][clearfix_before]" class="label clearfix-before"<?php echo $hide_clearfix ? ' style="display: none;"' : ''; ?>><?php esc_html_e( 'Clearfix', 'advanced-ads' ); ?></label>
+	<div class="clearfix-before"<?php echo $hide_clearfix ? ' style="display: none;"' : ''; ?>>
 		<input type="hidden" name="advanced_ad[output][clearfix_before]" value="0"/>
 		<input type="checkbox" name="advanced_ad[output][clearfix_before]" value="1" <?php checked( ! empty( $ad->get_prop( 'clearfix_before' ) ), true ); ?> />
 		<p class="description inline">
 			<?php esc_html_e( 'Enable this if responsive ads cover something on your site.', 'advanced-ads' ); ?>
 		</p>
 	</div>
-	<hr class="clearfix-before"<?php echo $hide_clearfix; ?>/>
+	<hr class="clearfix-before"<?php echo $hide_clearfix ? ' style="display: none;"' : ''; ?>/>
 <?php
 do_action( 'advanced-ads-gadsense-extra-ad-param', $extra_params, $content, $ad );

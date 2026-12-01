@@ -7,6 +7,8 @@
  * @since   1.48.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 // TODO: create popup for video.
 
 ?>

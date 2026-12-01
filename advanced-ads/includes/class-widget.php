@@ -59,14 +59,12 @@ class Widget extends \WP_Widget {
 
 		$before_widget = $this->maybe_replace_frontend_id( $before_widget, $instance );
 
-		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo $before_widget;
+		echo wp_kses_post( $before_widget );
 		if ( ! empty( $title ) ) {
-			echo $args['before_title'] . $title . $args['after_title'];
+			echo wp_kses_post( $args['before_title'] ) . esc_html( $title ) . wp_kses_post( $args['after_title'] );
 		}
-		echo $output;
-		echo $after_widget;
-		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered ad markup; ad code is run through wp_kses_post() when its author cannot use unfiltered HTML.
+		echo wp_kses_post( $after_widget );
 	}
 
 	/**
@@ -158,7 +156,7 @@ class Widget extends \WP_Widget {
 			return;
 		}
 
-		echo $group->get_hints_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses_post( $group->get_hints_html() );
 	}
 
 	/**

@@ -42,16 +42,27 @@ class Ajax implements Integration_Interface {
 	 */
 	public function hooks(): void {
 		add_action( 'init', [ $this, 'init' ] );
-		add_action( 'wp_ajax_search_posts', [ $this, 'search_posts' ] );
-		add_action( 'wp_ajax_pubguru_connect', [ $this, 'pubguru_connect' ] );
-		add_action( 'wp_ajax_pubguru_disconnect', [ $this, 'pubguru_disconnect' ] );
-		add_action( 'wp_ajax_pubguru_module_change', [ $this, 'module_status_changed' ] );
-		add_action( 'wp_ajax_pubguru_backup_ads_txt', [ $this, 'backup_ads_txt' ] );
-		add_action( 'wp_ajax_update_oneclick_preview', [ $this, 'update_oneclick_preview' ] );
+		add_action( 'wp_ajax_advads_search_posts', [ $this, 'search_posts' ] );
+		add_action( 'wp_ajax_advads_pubguru_connect', [ $this, 'pubguru_connect' ] );
+		add_action( 'wp_ajax_advads_pubguru_disconnect', [ $this, 'pubguru_disconnect' ] );
+		add_action( 'wp_ajax_advads_pubguru_module_change', [ $this, 'module_status_changed' ] );
+		add_action( 'wp_ajax_advads_pubguru_backup_ads_txt', [ $this, 'backup_ads_txt' ] );
+		add_action( 'wp_ajax_advads_update_oneclick_preview', [ $this, 'update_oneclick_preview' ] );
 	}
 
 	/**
-	 * Init hook
+	 * Stop the request unless the user may manage Advanced Ads options — a nonce alone is not a permission check.
+	 *
+	 * @return void
+	 */
+	private function require_manage_options(): void {
+		if ( ! current_user_can( 'advanced_ads_manage_options' ) ) {
+			wp_send_json_error( __( 'You are not allowed to do this.', 'advanced-ads' ), 403 );
+		}
+	}
+
+	/**
+	 * Refresh PubGuru config via admin GET (`?refresh_ads=1&_wpnonce=…`).
 	 *
 	 * @return void
 	 */
@@ -60,16 +71,22 @@ class Ajax implements Integration_Interface {
 			return;
 		}
 
-		if ( Params::get( 'refresh_ads', false, FILTER_VALIDATE_BOOLEAN ) ) {
-			$config = $this->pubguru_api_connect();
+		if ( ! Params::get( 'refresh_ads', false, FILTER_VALIDATE_BOOLEAN ) ) {
+			return;
+		}
 
-			if ( is_wp_error( $config ) ) {
-				wp_die(
-					$config->get_error_message(), // phpcs:ignore
-					esc_html__( 'Refreshing PubGuru Ads', 'advanced-ads' ),
-					$config->get_error_data() // phpcs:ignore
-				);
-			}
+		if ( ! wp_verify_nonce( sanitize_text_field( (string) Params::get( '_wpnonce', '' ) ), 'pubguru_oneclick_security' ) ) {
+			return;
+		}
+
+		$config = $this->pubguru_api_connect();
+
+		if ( is_wp_error( $config ) ) {
+			wp_die(
+				esc_html( $config->get_error_message() ),
+				esc_html__( 'Refreshing PubGuru Ads', 'advanced-ads' ),
+				$config->get_error_data() // phpcs:ignore
+			);
 		}
 	}
 
@@ -80,6 +97,7 @@ class Ajax implements Integration_Interface {
 	 */
 	public function pubguru_connect(): void {
 		check_ajax_referer( 'pubguru_oneclick_security', 'nonce' );
+		$this->require_manage_options();
 
 		$config = $this->pubguru_api_connect();
 
@@ -112,6 +130,7 @@ class Ajax implements Integration_Interface {
 	 */
 	public function pubguru_disconnect(): void {
 		check_ajax_referer( 'pubguru_oneclick_security', 'nonce' );
+		$this->require_manage_options();
 
 		Options::pubguru_config( 'delete' );
 
@@ -129,13 +148,14 @@ class Ajax implements Integration_Interface {
 	 */
 	public function module_status_changed(): void {
 		check_ajax_referer( 'pubguru_oneclick_security', 'security' );
+		$this->require_manage_options();
 
 		$module = Params::post( 'module', [] );
 		$status = Params::post( 'status', false, FILTER_VALIDATE_BOOLEAN );
 
 		Options::module( $module, $status );
 
-		$data = apply_filters( 'pubguru_module_status_changed', [], $module, $status );
+		$data = apply_filters( 'advanced-ads-pubguru-module-status-changed', [], $module, $status );
 
 		wp_send_json_success( $data );
 	}
@@ -147,6 +167,7 @@ class Ajax implements Integration_Interface {
 	 */
 	public function backup_ads_txt(): void {
 		check_ajax_referer( 'pubguru_oneclick_security', 'security' );
+		$this->require_manage_options();
 
 		$result = ( new Detector() )->backup_file();
 		if ( false === $result ) {
@@ -177,6 +198,7 @@ class Ajax implements Integration_Interface {
 		global $wpdb;
 
 		check_ajax_referer( 'pubguru_oneclick_security', 'security' );
+		$this->require_manage_options();
 
 		$search  = Params::get( 'q', '' );
 		$results = $wpdb->get_results(
@@ -207,6 +229,7 @@ class Ajax implements Integration_Interface {
 	 */
 	public function update_oneclick_preview(): void {
 		check_ajax_referer( 'pubguru_oneclick_security', 'security' );
+		$this->require_manage_options();
 
 		$method = Params::post( 'method', 'page' );
 		$page   = Params::post( 'page', 0, FILTER_VALIDATE_INT );
@@ -229,13 +252,15 @@ class Ajax implements Integration_Interface {
 	 * @return WP_Error|array<string, mixed>
 	 */
 	private function pubguru_api_connect() {
-		$domain   = Params::post( 'testDomain' ) ? Params::post( 'testDomain' ) : WordPress::get_site_domain();
-		$domain   = str_replace( 'www.', '', $domain );
+		$domain = $this->resolve_pubguru_domain();
+		if ( is_wp_error( $domain ) ) {
+			return $domain;
+		}
+
 		$response = wp_remote_get(
-			self::API_URL . 'domain_configs/?domain=' . $domain,
+			add_query_arg( 'domain', $domain, self::API_URL . 'domain_configs/' ),
 			[
-				'timeout'   => 30,
-				'sslverify' => false,
+				'timeout' => 30,
 			]
 		);
 
@@ -249,7 +274,7 @@ class Ajax implements Integration_Interface {
 		}
 
 		$config = json_decode( wp_remote_retrieve_body( $response ), true );
-		if ( 'error' === $config['status'] ) {
+		if ( ! is_array( $config ) || 'error' === ( $config['status'] ?? '' ) ) {
 			return new WP_Error(
 				'domain_not_found',
 				'Connection with PubGuru & MonetizeMore was unsuccessful. Please <a href="https://www.monetizemore.com/contact/">contact MonetizeMore Support</a> or email us at <a href="mailto:support@monetizemore.com">support@monetizemore.com</a>',
@@ -257,9 +282,42 @@ class Ajax implements Integration_Interface {
 			);
 		}
 
+		$previous = Options::pubguru_config();
+		if ( is_array( $previous ) ) {
+			foreach ( [ 'method', 'page' ] as $key ) {
+				if ( isset( $previous[ $key ] ) ) {
+					$config[ $key ] = $previous[ $key ];
+				}
+			}
+		}
+
 		$config['domain'] = $domain;
 		Options::pubguru_config( $config );
 
 		return $config;
+	}
+
+	/**
+	 * Hostname for PubGuru config fetch — site domain, or a sanitized testDomain override.
+	 *
+	 * @return string|WP_Error
+	 */
+	private function resolve_pubguru_domain() {
+		$raw = sanitize_text_field( (string) Params::post( 'testDomain', '' ) );
+		$raw = preg_replace( '#^https?://#i', '', $raw );
+		$raw = strtok( (string) $raw, '/?#' );
+		$raw = is_string( $raw ) ? str_replace( 'www.', '', $raw ) : '';
+
+		$domain = '' !== $raw ? $raw : str_replace( 'www.', '', (string) WordPress::get_site_domain() );
+
+		if ( ! is_string( $domain ) || '' === $domain || ! preg_match( '/^[a-z0-9.-]+$/i', $domain ) ) {
+			return new WP_Error(
+				'invalid_domain',
+				esc_html__( 'An error has occurred please try again.', 'advanced-ads' ),
+				400
+			);
+		}
+
+		return $domain;
 	}
 }

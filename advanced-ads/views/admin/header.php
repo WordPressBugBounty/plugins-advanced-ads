@@ -14,6 +14,7 @@
 
 use AdvancedAds\Abstracts\Screen;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div id="advads-header" class="relative z-10">
 	<div class="inner-wrap flex items-center -ml-5 gap-x-4 p-5 bg-white shadow-md">

@@ -77,7 +77,7 @@ class Assets_Registry extends Framework\Assets_Registry {
 		$this->register_style( 'screen-placements-listing', 'assets/dist/screen-placements-listing.css' );
 		$this->register_style( 'screen-plugins', 'assets/dist/screen-plugins.css' );
 		$this->register_style( 'screen-tools', 'assets/dist/screen-tools.css' );
-		$this->register_style( 'wp-dashboard', 'assets/dist/wp-dashboard.css', [ self::prefix_it( 'common' ) ] );
+		$this->register_style( 'wp-dashboard', 'assets/dist/wp-dashboard.css' );
 
 		// App.
 		$this->register_style( 'app', 'assets/dist/app.css' );

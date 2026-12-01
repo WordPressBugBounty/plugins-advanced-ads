@@ -6,6 +6,7 @@
  * @author  Advanced Ads <info@wpadvancedads.com>
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="wrap advads-wrap">
 	<?php

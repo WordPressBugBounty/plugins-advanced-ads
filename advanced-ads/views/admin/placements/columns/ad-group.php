@@ -11,6 +11,8 @@
 
 use AdvancedAds\Abstracts\Placement;
 
+defined( 'ABSPATH' ) || exit;
+
 $placement_item = $placement->get_item_object();
 $allowed_ads    = $placement->get_type_object()->get_allowed_ads();
 $allowed_groups = $placement->get_type_object()->get_allowed_groups();

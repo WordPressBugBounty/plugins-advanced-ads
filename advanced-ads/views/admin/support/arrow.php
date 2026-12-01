@@ -7,6 +7,7 @@
  * @since   2.0.15
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" fill="none">
 	<g clip-path="url(#clip0_22_1586)">

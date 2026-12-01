@@ -10,6 +10,9 @@
  * @var bool  $is_centered Whether the "Block Center" position has been selected.
  */
 
+use AdvancedAds\Utilities\WordPress;
+
+defined( 'ABSPATH' ) || exit;
 ?>
 <hr class"advads-hide-in-wizard">
 
@@ -36,8 +39,7 @@
 
 			<div class="advads-ad-positioning-spacing-direction <?php echo esc_attr( $input_id ); ?>" aria-hidden="true">
 				<?php
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- allow inline svg
-				echo preg_replace( '/\s+/', ' ', file_get_contents( ADVADS_ABSPATH . 'modules/ad-positioning/assets/img/advads-bknd-ui-pos-margin.svg' ) ); // phpcs:ignore
+				echo wp_kses( WordPress::get_svg( 'advads-bknd-ui-pos-margin.svg', '/modules/ad-positioning/assets/img/' ), WordPress::allowed_html( 'svg' ) );
 				?>
 			</div>
 		<?php endforeach; ?>

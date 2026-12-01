@@ -120,6 +120,31 @@ class Sanitize {
 	}
 
 	/**
+	 * Keep only the AdSense tags the ad importer parses: the `<ins class="adsbygoogle">` element and its scripts.
+	 *
+	 * @param string $code Ad code from the AdSense account or pasted by the user.
+	 *
+	 * @return string
+	 */
+	public static function adsense_code( string $code ): string {
+		return wp_kses(
+			$code,
+			[
+				'ins'    => [
+					'class'  => true,
+					'style'  => true,
+					'data-*' => true,
+				],
+				'script' => [
+					'async'       => true,
+					'src'         => true,
+					'crossorigin' => true,
+				],
+			]
+		);
+	}
+
+	/**
 	 * Normalize a raw stored value: the legacy string encodings become real types, everything else passes through unchanged. Recurses into arrays.
 	 *
 	 * `'true'`/`'on'`/`'yes'` become true, `'false'`/`'off'`/`'no'` false, and `'0'`/`'1'` the

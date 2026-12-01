@@ -6,6 +6,7 @@
  * @var string $slotid Adsense Slot ID.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <?php if ( null !== $slotid ) : ?>
 <div><?php echo esc_html( $slotid ); ?></div>

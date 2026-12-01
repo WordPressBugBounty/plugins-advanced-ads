@@ -76,21 +76,6 @@ class Auto_Update {
 	}
 
 	/**
-	 * Get the auto-update states of the main plugin and all known add-ons.
-	 *
-	 * @return array<string, string>
-	 */
-	public static function get_all_states(): array {
-		$states = [ self::MAIN_ADDON_KEY => self::get_state() ];
-
-		foreach ( Addons::known_addon_ids() as $addon_id ) {
-			$states[ $addon_id ] = self::get_state( $addon_id );
-		}
-
-		return $states;
-	}
-
-	/**
 	 * Get the plugin file WordPress knows the main plugin or an add-on by.
 	 *
 	 * @param string|null $addon_id Short add-on id, null for the main plugin.

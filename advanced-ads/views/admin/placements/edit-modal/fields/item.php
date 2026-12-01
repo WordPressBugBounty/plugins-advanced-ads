@@ -11,6 +11,7 @@
 
 use AdvancedAds\Abstracts\Placement;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-placement-item-select-wrap">
 	<select

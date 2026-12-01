@@ -136,15 +136,13 @@ class Group {
 			// A developer-facing programming error (unknown method call), never
 			// shown to an end user — not translated, same as this class's other
 			// RuntimeExceptions.
-			// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			throw new RuntimeException(
 				sprintf(
 					'Unknown field type "%s". Valid types: %s.',
-					$name,
-					implode( ', ', array_keys( self::FIELD_TYPES ) )
+					esc_html( $name ),
+					esc_html( implode( ', ', array_keys( self::FIELD_TYPES ) ) )
 				)
 			);
-			// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		/** @var array<string, mixed> $field */ // phpcs:ignore Generic.Commenting.DocComment.MissingShort
@@ -178,15 +176,13 @@ class Group {
 
 		foreach ( [ 'id', 'type', 'store' ] as $required ) {
 			if ( ! isset( $field[ $required ] ) ) {
-				// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- developer-facing, not user-facing/translated, see __call() above.
 				throw new RuntimeException(
 					sprintf(
 						'Field "%s" is missing the required "%s" key.',
-						$field_id,
-						$required
+						esc_html( $field_id ),
+						esc_html( $required )
 					)
 				);
-				// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			}
 		}
 
@@ -194,27 +190,23 @@ class Group {
 
 		if ( ! in_array( $field['type'], self::FIELD_TYPES, true ) ) {
 			$field_type = $field['type'] ?? '(no type)';
-			// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			throw new RuntimeException(
 				sprintf(
 					'Field "%s" has unknown type "%s". Valid types: %s.',
-					$field_id,
-					$field_type,
-					implode( ', ', self::FIELD_TYPES )
+					esc_html( $field_id ),
+					esc_html( $field_type ),
+					esc_html( implode( ', ', self::FIELD_TYPES ) )
 				)
 			);
-			// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		if ( null !== $this->registry && null !== $this->registry->get_field( $field['id'] ) ) {
-			// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- developer-facing, not user-facing/translated, see __call() above.
 			throw new RuntimeException(
 				sprintf(
 					'Field id "%s" is already registered.',
-					$field['id']
+					esc_html( $field['id'] )
 				)
 			);
-			// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		$this->children[] = $field;

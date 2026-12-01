@@ -51,6 +51,7 @@ class Shortcodes implements Integration_Interface {
 		}
 
 		$atts = $this->prepare_shortcode_atts( $atts );
+		unset( $atts['override'] );
 
 		$this->set_shortcode_atts( $ad, $atts );
 
@@ -73,6 +74,7 @@ class Shortcodes implements Integration_Interface {
 
 		$atts = is_array( $atts ) ? $atts : [];
 		$atts = $this->prepare_shortcode_atts( $atts );
+		unset( $atts['override'] );
 
 		$this->set_shortcode_atts( $group, $atts );
 
@@ -95,8 +97,15 @@ class Shortcodes implements Integration_Interface {
 
 		$atts = is_array( $atts ) ? $atts : [];
 		$atts = $this->prepare_shortcode_atts( $atts );
+		unset( $atts['override'] );
 
 		$this->set_shortcode_atts( $placement, $atts );
+
+		// Pass the placement's saved inline CSS to the ad rendered by the shortcode.
+		$placement_inline_css = $placement->get_prop( 'inline-css' );
+		if ( ! empty( $placement_inline_css ) && ! isset( $atts['inline-css'] ) ) {
+			$atts['inline-css'] = $placement_inline_css;
+		}
 
 		return get_the_placement( $placement, '', $atts );
 	}
@@ -165,9 +174,8 @@ class Shortcodes implements Integration_Interface {
 			$result['content'] = $this->sanitize_shortcode_content( $result['content'] );
 		}
 
-		if ( isset( $result['override'] ) && is_string( $result['override'] ) ) {
-			$result['override'] = $this->sanitize_shortcode_content( $result['override'] );
-		}
+		// WP Security: inline-css must come from saved ad/placement data, not shortcode attributes.
+		unset( $result['inline-css'] );
 
 		return $result;
 	}

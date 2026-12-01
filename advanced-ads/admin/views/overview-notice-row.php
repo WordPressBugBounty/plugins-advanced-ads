@@ -15,12 +15,13 @@
  * @var string $text        the notice text.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <ul class="advads-ad-health-notices advads-ad-health-notices-<?php echo esc_attr( $type ); ?>">
 	<li class="advads-notice-inline" data-notice="<?php echo esc_attr( $_notice_key ); ?>" <?php echo $is_hidden ? 'style="display: none;"' : ''; ?>>
 		<span class="dashicons <?php echo esc_attr( $dashicon ); ?>"></span>
 		<div class="text">
-			<?php echo $text; // phpcs:ignore ?>
+			<?php echo wp_kses_post( $text ); ?>
 			<?php if ( $date ) : ?>
 				<br>
 				<small class="date">(<?php echo esc_attr( $date ); ?>)</small>

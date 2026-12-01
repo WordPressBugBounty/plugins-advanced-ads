@@ -8,6 +8,10 @@
  * @var list<array{edit_link: string, title: string}> $placements Placements the ad is used in.
  */
 
+use AdvancedAds\Utilities\WordPress;
+
+defined( 'ABSPATH' ) || exit;
+
 if ( $groups ) :
 	?>
 	<strong><?php echo esc_html__( 'Groups', 'advanced-ads' ) . ':'; ?></strong>
@@ -18,7 +22,7 @@ if ( $groups ) :
 			$group_links[] = '<a href="' . esc_url( $group['edit_link'] ) . '" target="_blank">'
 				. esc_html( $group['title'] ) . '</a>';
 		}
-		echo implode( ', ', $group_links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $group_links is HTML.
+		echo wp_kses( implode( ', ', $group_links ), WordPress::allowed_html( 'link' ) );
 		?>
 	</div>
 	<?php
@@ -38,7 +42,7 @@ if ( $placements ) :
 			$placement_links[] = '<a href="' . esc_url( $placement['edit_link'] ) . '" target="_blank">'
 				. esc_html( $placement['title'] ) . '</a>';
 		}
-		echo implode( ', ', $placement_links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $placement_links is HTML.
+		echo wp_kses( implode( ', ', $placement_links ), WordPress::allowed_html( 'link' ) );
 		?>
 	</div>
 	<?php

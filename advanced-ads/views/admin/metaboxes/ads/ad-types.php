@@ -13,12 +13,11 @@ use AdvancedAds\Admin\Upsell;
 use AdvancedAds\Utilities\Conditional;
 use AdvancedAds\Abstracts\Ad;
 
+defined( 'ABSPATH' ) || exit;
+
 $gam_missing      = 'gam' === $ad->get_type() && ! defined( 'AAGAM_VERSION' );
 $adsense_disabled = 'adsense' === $ad->get_type() && ! wp_advads_is_module_active( 'adsense' );
 if ( $adsense_disabled && ! wp_advads_has_ad_type( 'adsense' ) ) {
-	if ( ! defined( 'GADSENSE_OPT_NAME' ) ) {
-		define( 'GADSENSE_OPT_NAME', ADVADS_SLUG . '-adsense' );
-	}
 	wp_advads_register_ad_type( \AdvancedAds\Modules\AdSense\Types\Adsense::class );
 }
 $types = wp_advads_get_ad_types();
@@ -98,6 +97,7 @@ else :
 
 	if ( Advanced_Ads_Admin_Notices::get_instance()->can_display( $_notice ) && Conditional::user_can_subscribe( 'nl_first_steps' ) ) {
 		$text = sprintf(
+			/* translators: %s: "2 free add-ons" in bold. */
 			__( 'Subscribe to our free email course for Google AdSense, receive our newsletter for periodic tutorials, and get %s for Advanced Ads.', 'advanced-ads' ),
 			'<strong>' . __( '2 free add-ons', 'advanced-ads' ) . '</strong>'
 		);

@@ -2,6 +2,8 @@
 
 use AdvancedAds\Abstracts\Ad;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Handles Advanced Ads Inline CSS settings.
  */
@@ -66,7 +68,11 @@ class Advanced_Ads_Inline_Css {
 	 * @return string
 	 */
 	public function add_tcf_container( $output, Ad $ad ) {
-		$inline_css = $ad->get_prop( 'inline-css' );
+		// Placement Inline CSS is passed via ad_args (same source as add_css / add_wrapper).
+		$inline_css = $ad->get_prop( 'ad_args.inline-css' );
+		if ( empty( $inline_css ) ) {
+			$inline_css = $ad->get_prop( 'inline-css' );
+		}
 
 		if (
 			! $ad->get_prop( 'ad_args.global_output' )
@@ -76,8 +82,12 @@ class Advanced_Ads_Inline_Css {
 			return $output;
 		}
 
+		$styles = $this->get_styles_by_string( (string) $inline_css );
+		$attrs  = Advanced_Ads_Utils::build_html_attributes( [ 'style' => $styles ] );
+
 		return sprintf(
-			'<div class="tcf-container" style="' . $inline_css . '">%s</div>',
+			'<div class="tcf-container"%1$s>%2$s</div>',
+			$attrs,
 			$output
 		);
 	}
@@ -113,8 +123,7 @@ class Advanced_Ads_Inline_Css {
 	 */
 	private function check_tcf_option(): void {
 		if ( wp_advads_is_module_active( 'privacy' ) && 'iab_tcf_20' === wp_advads_get_setting( 'consent-method' ) ) {
-			add_filter( 'advanced-ads-output-final', [ $this, 'add_tcf_container' ], 20, 2 );
-			$this->add_inline_css = false;
+			add_filter( 'advanced-ads-ad-output', [ $this, 'add_tcf_container' ], 20, 2 );
 		}
 	}
 }

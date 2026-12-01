@@ -150,7 +150,7 @@ class App extends Screen implements Integration_Interface {
 		if ( $this->is_screen() ) {
 			return '<span class="text-sm leading-relaxed text-gray-500">' . sprintf(
 				/* translators: %1$s is the URL to add a new review */
-				__( 'Help other publishers find us &ndash; leave a &#9733;&#9733;&#9733;&#9733;&#9733; review on <a href="%1$s" target="_blank" class="text-primary underline">WordPress.org</a> or <a href="%2$s" target="_blank" class="text-primary underline">send feedback</a>.', 'advanced-ads' ),
+				__( 'Help other publishers find us &ndash; leave a review on <a href="%1$s" target="_blank" class="text-primary underline">WordPress.org</a> or <a href="%2$s" target="_blank" class="text-primary underline">send feedback</a>.', 'advanced-ads' ),
 				'https://wordpress.org/support/plugin/advanced-ads/reviews/#new-post',
 				admin_url( 'admin.php?page=advanced-ads-app&path=/support' )
 			);

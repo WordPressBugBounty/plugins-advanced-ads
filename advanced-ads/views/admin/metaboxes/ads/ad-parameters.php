@@ -11,6 +11,8 @@
 
 use AdvancedAds\Abstracts\Ad;
 
+defined( 'ABSPATH' ) || exit;
+
 $ad_type = $ad->get_type_object();
 
 do_action( "advanced-ads-ad-params-before-{$ad->get_type()}", $ad );

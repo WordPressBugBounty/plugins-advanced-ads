@@ -6,6 +6,7 @@
  * @author  Advanced Ads <info@wpadvancedads.com>
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div id="welcome" class="postbox position-full" style="background-image:url('<?php echo esc_url( ADVADS_BASE_URL . '/admin/assets/img/welcome/banner-pattern.svg' ); ?>')" xmlns="http://www.w3.org/1999/html">
 	<div>
@@ -13,7 +14,7 @@
 			<span id="subhead"><?php esc_html_e( 'How to get started', 'advanced-ads' ); ?></span>
 			<span id="head"><?php esc_html_e( 'Welcome to Advanced Ads', 'advanced-ads' ); ?></span>
 			<p>
-				<?php esc_html_e( 'Thank you for choosing the best ad management plugin for WordPress.', 'advanced-ads' ); ?>
+				<?php esc_html_e( 'Thank you for choosing Advanced Ads.', 'advanced-ads' ); ?>
 			</p>
 			<p>
 				<?php esc_html_e( 'Get started quickly with our setup wizard to ensure optimal ad performance. Advanced Ads empowers you to create, target, and analyze your ads like never before.', 'advanced-ads' ); ?>

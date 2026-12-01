@@ -21,6 +21,13 @@ defined( 'ABSPATH' ) || exit;
 abstract class Data {
 
 	/**
+	 * Keys set_props() never dispatches: the ID (which would redirect a save to another post) and internal setters.
+	 *
+	 * @var string[]
+	 */
+	private const PROTECTED_PROPS = [ 'id', 'object_read', 'defaults', 'prop', 'props', 'prop_temp' ];
+
+	/**
 	 * ID for this object.
 	 *
 	 * @var int
@@ -281,14 +288,18 @@ abstract class Data {
 
 		foreach ( $props as $prop => $value ) {
 			try {
+				// Lowercase: PHP method names are case-insensitive, so "ID" would reach set_id().
+				$name = strtolower( str_replace( '-', '_', (string) $prop ) );
+
 				/**
 				 * Checks if the prop being set is allowed, and the value is not null.
+				 * Request data reaches this method, so it must never change the object's ID or internal state.
 				 */
-				if ( is_null( $value ) ) {
+				if ( is_null( $value ) || in_array( $name, self::PROTECTED_PROPS, true ) ) {
 					continue;
 				}
 
-				$setter = 'set_' . str_replace( '-', '_', $prop );
+				$setter = 'set_' . $name;
 
 				if ( is_callable( [ $this, $setter ] ) ) {
 					$this->{$setter}( $value );

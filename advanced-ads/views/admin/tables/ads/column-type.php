@@ -13,6 +13,8 @@
 use AdvancedAds\Framework\Utilities\Params;
 use AdvancedAds\Abstracts\Ad;
 
+defined( 'ABSPATH' ) || exit;
+
 $type_object = $ad->get_type_object();
 ?>
 <span class="advads-ad-list-tooltip">
@@ -27,11 +29,13 @@ $type_object = $ad->get_type_object();
 	</a>
 </span>
 <?php
-// Not inline edit, or no permission.
-if (
-	! wp_verify_nonce( sanitize_key( Params::post( '_inline_edit' ) ), 'inlineeditnonce' ) ||
-	! current_user_can( 'advanced_ads_edit_ads' )
-) {
+// Not inline edit.
+if ( ! wp_verify_nonce( sanitize_text_field( Params::post( '_inline_edit' ) ), 'inlineeditnonce' ) ) {
+	return;
+}
+
+// No permission.
+if ( ! current_user_can( 'advanced_ads_edit_ads' ) ) {
 	return;
 }
 ?>

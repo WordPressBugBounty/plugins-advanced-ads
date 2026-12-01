@@ -10,6 +10,7 @@
  * @package AdvancedAds
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 	<select id="advads-placements-item-<?php echo esc_attr( $slug ); ?>" name="advads[placements][<?php echo esc_attr( $slug ); ?>][item]">
 		<option value=""><?php esc_html_e( '--not selected--', 'advanced-ads' ); ?></option>

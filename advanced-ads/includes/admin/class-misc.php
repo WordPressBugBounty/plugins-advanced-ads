@@ -141,6 +141,8 @@ class Misc implements Integration_Interface {
 			Conditional::user_can( 'advanced_ads_edit_ads' )
 			&& ( ! isset( $screen->id ) || 'toplevel_page_advanced-ads' !== $screen->id )
 			&& 'revision' !== $screen->id
+			// Tools does not load admin-global.js, so a notice dismissed there would come back.
+			&& 'advanced-ads_page_advanced-ads-tools' !== $screen->id
 		) {
 			echo '<div class="wrap">';
 

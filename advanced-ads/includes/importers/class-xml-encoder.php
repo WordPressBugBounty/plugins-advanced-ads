@@ -1,4 +1,14 @@
 <?php // phpcs:ignoreFile
+
+namespace AdvancedAds\Importers;
+
+use DOMDocument;
+use DOMNode;
+use Exception;
+use UnexpectedValueException;
+
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Encodes XML data.
  *
@@ -68,10 +78,10 @@ class XML_Encoder
 	 */
 	public function encode( $data, $options = []) {
 		if ( ! extension_loaded( 'simplexml' ) ) {
-			throw new Exception( sprintf( __( 'The %s extension(s) is not loaded', 'advanced-ads' ), 'simplexml' ) );
+			throw new Exception( sprintf( esc_html__( 'The %s extension(s) is not loaded', 'advanced-ads' ), 'simplexml' ) );
 		}
 		if ( ! extension_loaded( 'dom' ) ) {
-			throw new Exception( sprintf( __( 'The %s extension(s) is not loaded', 'advanced-ads' ), 'dom' ) );
+			throw new Exception( sprintf( esc_html__( 'The %s extension(s) is not loaded', 'advanced-ads' ), 'dom' ) );
 		}
 
 		$this->dom = new DOMDocument();
@@ -82,7 +92,7 @@ class XML_Encoder
 		}
 
 		if ( ! is_array($data) ) {
-			throw new UnexpectedValueException( _x( 'The data must be an array', 'import_export', 'advanced-ads' ) );
+			throw new UnexpectedValueException( esc_html_x( 'The data must be an array', 'import_export', 'advanced-ads' ) );
 		}
 
 		if (isset($options['skip_root'])) {
@@ -160,7 +170,7 @@ class XML_Encoder
 			$parentNode->appendChild($node);
 		} else {
 			/* translators: %s node data */
-			throw new UnexpectedValueException( sprintf( _x( 'An unexpected value could not be serialized: %s', 'import_export', 'advanced-ads' ), var_export($data, true) ) );
+			throw new UnexpectedValueException( sprintf( esc_html_x( 'An unexpected value could not be serialized: %s', 'import_export', 'advanced-ads' ), esc_html( var_export( $data, true ) ) ) );
 		}
 
 		return $appendNode;
@@ -230,16 +240,16 @@ class XML_Encoder
 	public function decode( $data ) {
 		if ( ! extension_loaded( 'simplexml' ) ) {
 			/* translators: %s: A name of not loaded extension. */
-			throw new Exception( sprintf( __( 'The %s extension(s) is not loaded', 'advanced-ads' ), 'simplexml' ) );
+			throw new Exception( sprintf( esc_html__( 'The %s extension(s) is not loaded', 'advanced-ads' ), 'simplexml' ) );
 		}
 		if ( ! extension_loaded( 'dom' ) ) {
 			/* translators: %s: A name of not loaded extension. */
-			throw new Exception( sprintf( __( 'The %s extension(s) is not loaded', 'advanced-ads' ), 'dom' ) );
+			throw new Exception( sprintf( esc_html__( 'The %s extension(s) is not loaded', 'advanced-ads' ), 'dom' ) );
 		}
 
 
 		if ('' === trim($data)) {
-			throw new UnexpectedValueException( _x( 'Invalid XML data, it can not be empty', 'import_export', 'advanced-ads' ) );
+			throw new UnexpectedValueException( esc_html_x( 'Invalid XML data, it can not be empty', 'import_export', 'advanced-ads' ) );
 		}
 
 		$internal_errors = libxml_use_internal_errors( true );
@@ -274,7 +284,7 @@ class XML_Encoder
 			libxml_clear_errors();
 
 			/* translators: %s error messages while trying to decode xml file */
-			throw new UnexpectedValueException( sprintf( _x( 'XML error: %s', 'import_export', 'advanced-ads' ), $error->message ) );
+			throw new UnexpectedValueException( sprintf( esc_html_x( 'XML error: %s', 'import_export', 'advanced-ads' ), esc_html( $error->message ) ) );
 
 		}
 

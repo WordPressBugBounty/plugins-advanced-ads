@@ -11,6 +11,7 @@
 
 use AdvancedAds\Abstracts\Group;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-table-name">
 	<a class="row-title" href="#modal-group-edit-<?php echo esc_attr( $group->get_id() ); ?>"><?php echo esc_html( $group->get_name() ); ?></a>

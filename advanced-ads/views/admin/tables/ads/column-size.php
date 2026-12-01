@@ -9,6 +9,7 @@
  * @var string $size ad size string.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <span class="advads-ad-size">
 	<?php echo esc_html( $size ); ?>

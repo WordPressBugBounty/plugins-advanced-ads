@@ -29,14 +29,15 @@ class Settings {
 		$group = $registry
 			->tab( 'ads-txt', __( 'Ads.txt', 'advanced-ads' ), [ 'icon' => 'file-text', 'order' => 40 ] )
 			->group( 'ads-txt', [ 'label' => __( 'Create and manage the ads.txt file', 'advanced-ads' ) ] );
+			
 		$group->textarea(
 			[
-				'id'          => 'ads-txt-custom',
+				'id'          => 'ads-txt-content',
 				'layout'      => 'block',
 				'label'       => __( 'Additional records', 'advanced-ads' ),
 				'description' => __( 'Added to the file, one record per line.', 'advanced-ads' ),
 				'store'       => 'ads-txt',
-				'key'         => 'custom',
+				'key'         => 'content',
 			]
 		);
 

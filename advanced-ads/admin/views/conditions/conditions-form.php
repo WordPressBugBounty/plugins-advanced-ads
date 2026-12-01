@@ -6,6 +6,7 @@
  * @author  Advanced Ads <info@wpadvancedads.com>
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 
 <fieldset data-condition-list-target="<?php echo esc_attr( $list_target ); ?>"

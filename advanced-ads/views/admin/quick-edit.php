@@ -12,6 +12,8 @@
 use AdvancedAds\Options;
 use AdvancedAds\Admin\Ads\Quick_Bulk_Edit;
 
+defined( 'ABSPATH' ) || exit;
+
 global $wp_locale;
 
 ?>

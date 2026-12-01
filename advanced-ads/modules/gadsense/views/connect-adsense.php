@@ -8,6 +8,8 @@
 use AdvancedAds\Framework\Utilities\Params;
 use AdvancedAds\Utilities\Conditional;
 
+defined( 'ABSPATH' ) || exit;
+
 $nonce = wp_create_nonce( 'advads-mapi' );
 
 $cid          = \Advanced_Ads_AdSense_MAPI::CID;
@@ -31,12 +33,13 @@ $auth_url = 'https://accounts.google.com/o/oauth2/v2/auth?scope=' .
 			'&state=' . rawurlencode( base64_encode( wp_json_encode( $state ) ) ) . // phpcs:ignore
 			'&access_type=offline&include_granted_scopes=true&prompt=consent&response_type=code';
 
-$_get = wp_unslash( $_GET );
+$oauth_nonce = sanitize_text_field( Params::get( 'nonce', '' ) );
+$oauth_code  = sanitize_text_field( urldecode( (string) Params::get( 'code', '', FILTER_DEFAULT ) ) );
 
 if ( '1' === Params::get( 'oauth' ) && 'adsense' === Params::get( 'api' ) ) : ?>
-	<?php if ( isset( $_get['nonce'] ) && false !== wp_verify_nonce( $_get['nonce'], 'advads-mapi' ) ) : ?>
-		<?php if ( isset( $_get['code'] ) && Conditional::user_can( 'advanced_ads_manage_options' ) ) : ?>
-		<input type="hidden" id="advads-adsense-oauth-code" value="<?php echo esc_attr( urldecode( $_get['code'] ) ); ?>" />
+	<?php if ( false !== wp_verify_nonce( $oauth_nonce, 'advads-mapi' ) ) : ?>
+		<?php if ( '' !== $oauth_code && Conditional::user_can( 'advanced_ads_manage_options' ) ) : ?>
+		<input type="hidden" id="advads-adsense-oauth-code" value="<?php echo esc_attr( $oauth_code ); ?>" />
 		<?php endif; ?>
 	<?php endif; ?>
 <?php endif; ?>
@@ -79,8 +82,8 @@ if ( '1' === Params::get( 'oauth' ) && 'adsense' === Params::get( 'api' ) ) : ?>
 	if ( 'undefined' == typeof window.AdsenseMAPI ) {
 		AdsenseMAPI = {};
 	}
-	AdsenseMAPI.nonce = '<?php echo wp_strip_all_tags( $nonce ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>';
-	AdsenseMAPI.oAuth2 = '<?php echo wp_strip_all_tags( $auth_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>';
+	AdsenseMAPI.nonce = <?php echo wp_json_encode( $nonce ); ?>;
+	AdsenseMAPI.oAuth2 = <?php echo wp_json_encode( $auth_url ); ?>;
 	AdsenseMAPI.connectErrorMsg = <?php echo wp_json_encode( $connection_error_messages ); ?>;
 </script>
 <style type="text/css">

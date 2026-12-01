@@ -16,6 +16,7 @@
  * @var bool   $start_from_bottom Whether to start counting from bottom.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <select name="advads[placements][options][position]">
 	<?php foreach ( $positions as $position => $position_label ) : ?>

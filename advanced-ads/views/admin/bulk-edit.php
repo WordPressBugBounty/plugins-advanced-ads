@@ -9,6 +9,8 @@
  * @var bool $is_privacy_enabled Whether privacy module is enabled.
  */
 
+defined( 'ABSPATH' ) || exit;
+
 global $wp_locale;
 
 use AdvancedAds\Options;

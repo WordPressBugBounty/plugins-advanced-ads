@@ -10,6 +10,8 @@
 
 use AdvancedAds\Abstracts\Group;
 
+defined( 'ABSPATH' ) || exit;
+
 esc_html_e( 'No ads assigned', 'advanced-ads' );
 ?>
 <br/>

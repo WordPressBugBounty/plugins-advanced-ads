@@ -1,6 +1,8 @@
 <?php // phpcs:ignore WordPress.Files.FileName.NotHyphenatedLowercase
 use AdvancedAds\Autoloader;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class Advanced_Ads_ModuleLoader
  *

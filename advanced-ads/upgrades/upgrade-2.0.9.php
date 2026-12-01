@@ -11,6 +11,8 @@ use AdvancedAds\Cache_Invalidator;
 use AdvancedAds\Constants;
 use AdvancedAds\Groups\Group_Repository;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Migrate legacy group options into term meta and remove dual storage.
  *

@@ -10,6 +10,8 @@
 use AdvancedAds\Utilities\Conditional;
 use AdvancedAds\Utilities\WordPress;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Container class for admin notices
  *
@@ -169,11 +171,14 @@ class Advanced_Ads_Admin_Notices {
 		// check license keys.
 
 		if ( Advanced_Ads_Checks::licenses_invalid() ) {
-			if ( ! in_array( 'license_invalid', $queue, true ) ) {
+			if ( ! in_array( 'license_invalid', $queue, true ) && ! isset( $options['closed']['license_invalid'] ) ) {
 				$this->notices[] = 'license_invalid';
 			}
-		} else {
-			$this->remove_from_queue( 'license_invalid' );
+		} elseif ( in_array( 'license_invalid', $queue, true ) || isset( $options['closed']['license_invalid'] ) ) {
+			// Licenses are valid again: forget a dismissal, so a later invalid license is shown.
+			$options['queue'] = array_values( array_diff( (array) $queue, [ 'license_invalid' ] ) );
+			unset( $options['closed']['license_invalid'] );
+			$this->update_options( $options );
 		}
 	}
 
@@ -249,12 +254,9 @@ class Advanced_Ads_Admin_Notices {
 		// get queue from options.
 		$options        = $this->options();
 		$options_before = $options;
-		if ( ! isset( $options['queue'] ) ) {
-			return;
-		}
-		$queue  = (array) $options['queue'];
-		$closed = isset( $options['closed'] ) ? $options['closed'] : [];
-		$paused = isset( $options['paused'] ) ? $options['paused'] : [];
+		$queue          = (array) ( $options['queue'] ?? [] );
+		$closed         = isset( $options['closed'] ) ? $options['closed'] : [];
+		$paused         = isset( $options['paused'] ) ? $options['paused'] : [];
 
 		$key = array_search( $notice, $queue, true );
 		if ( false !== $key ) {
@@ -337,17 +339,6 @@ class Advanced_Ads_Admin_Notices {
 			return;
 		}
 
-		// register Black Friday 2025 deals.
-		if ( time() > 1764025200 &&
-			time() <= 1764630000 ) {
-			$options = $this->options();
-			$closed  = isset( $options['closed'] ) ? $options['closed'] : [];
-
-			if ( ! isset( $closed['bfcm25'] ) ) {
-				$this->notices[] = 'bfcm25';
-			}
-		}
-
 		if ( [] === $this->notices ) {
 			return;
 		}
@@ -391,6 +382,10 @@ class Advanced_Ads_Admin_Notices {
 
 			$locate_tempalte = isset( $hash[ $type ] ) ? $hash[ $type ] : '/admin/views/notices/error.php';
 			include ADVADS_ABSPATH . $locate_tempalte;
+
+			// Global notices also show outside our screens: load the dismiss handler wherever one prints.
+			wp_advads()->registry->enqueue_script( 'admin-global' );
+			wp_advads_json_add( 'ajax_nonce', wp_create_nonce( 'advanced-ads-admin-ajax-nonce' ), 'advadsglobal' );
 
 			// phpcs:disable
 			// if ( self::MAX_NOTICES === ++$count ) {
@@ -448,7 +443,7 @@ class Advanced_Ads_Admin_Notices {
 
 		if ( '' === $email ) {
 			/* translators: %s: is a URL. */
-			return sprintf( __( 'You don’t seem to have an email address. Please use <a href="%s" target="_blank">this form</a> to sign up.', 'advanced-ads' ), 'http://eepurl.com/bk4z4P' );
+			return sprintf( __( 'You don’t seem to have an email address. Please use <a href="%s" target="_blank">this form</a> to sign up.', 'advanced-ads' ), 'https://eepurl.com/bk4z4P' );
 		}
 
 		$data = [
@@ -477,7 +472,7 @@ class Advanced_Ads_Admin_Notices {
 		$this->remove_from_queue( $notice );
 
 		/* translators: the first %s is an email address, the seconds %s is a URL. */
-		return sprintf( __( 'Please check your email (%1$s) for the confirmation message. If you didn’t receive one or want to use another email address then please use <a href="%2$s" target="_blank">this form</a> to sign up.', 'advanced-ads' ), $email, 'http://eepurl.com/bk4z4P' );
+		return sprintf( __( 'Please check your email (%1$s) for the confirmation message. If you didn’t receive one or want to use another email address then please use <a href="%2$s" target="_blank">this form</a> to sign up.', 'advanced-ads' ), $email, 'https://eepurl.com/bk4z4P' );
 	}
 
 	/**

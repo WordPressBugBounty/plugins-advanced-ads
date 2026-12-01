@@ -167,6 +167,9 @@ class Uninstall implements Initializer_Interface {
 			'advads-',
 			'advanced_ads_',
 			'advanced-ads-',
+			// Left by the removed translation promo: one per locale plus the dismissal.
+			'_transient_yoast_i18n_advanced-ads_',
+			'_transient_timeout_yoast_i18n_advanced-ads_',
 		];
 
 		foreach ( $prefixes as $prefix ) {
@@ -188,6 +191,7 @@ class Uninstall implements Initializer_Interface {
 		delete_transient( 'advads-versions-list' );
 		delete_transient( 'advads_feed_posts_v2' );
 		delete_transient( 'advanced-ads-gam-all-units' );
+		delete_transient( 'yoast_i18n_advanced-ads_promo_hide' );
 	}
 
 	/**

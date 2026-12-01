@@ -10,6 +10,8 @@
  * @var array<string, string> $optional_filters All available filters.
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( empty( $optional_filters ) ) {
 	return;
 }

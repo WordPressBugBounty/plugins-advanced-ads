@@ -7,6 +7,7 @@
  * @since   2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <fieldset class="inline-edit-col-right advanced-ads advads-bulk-edit">
 	<div class="inline-edit-col">

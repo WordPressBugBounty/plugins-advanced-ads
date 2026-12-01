@@ -10,6 +10,8 @@
  */
 
 use AdvancedAds\Abstracts\Placement;
+
+defined( 'ABSPATH' ) || exit;
 ?>
 <select
 	id="advads-placements-item-<?php echo esc_attr( $placement->get_id() ); ?>"

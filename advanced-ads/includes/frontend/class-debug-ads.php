@@ -279,7 +279,7 @@ class Debug_Ads implements Integration_Interface {
 						'<tr><td>%s</td><td>post_id: %s<br />is_singular: %s</td></tr>',
 						isset( $_condition['value'] ) && is_array( $_condition['value'] ) ? esc_html( implode( ',', $_condition['value'] ) ) : '',
 						isset( $the_query['post']['id'] ) ? esc_html( $the_query['post']['id'] ) : '',
-						! empty( $the_query['wp_the_query']['is_singular'] ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						esc_html( ! empty( $the_query['wp_the_query']['is_singular'] ) ? '1' : '' )
 					);
 					break;
 				case 'check_taxonomy_archive':
@@ -287,14 +287,14 @@ class Debug_Ads implements Integration_Interface {
 						'<tr><td>%s</td><td>term_id: %s<br />is_archive: %s</td></tr>',
 						isset( $_condition['value'] ) && is_array( $_condition['value'] ) ? esc_html( implode( ',', $_condition['value'] ) ) : '',
 						isset( $the_query['wp_the_query']['term_id'] ) ? esc_html( $the_query['wp_the_query']['term_id'] ) : '',
-						! empty( $the_query['wp_the_query']['is_archive'] ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						esc_html( ! empty( $the_query['wp_the_query']['is_archive'] ) ? '1' : '' )
 					);
 					break;
 				default:
 					printf(
 						'<tr><td>%s</td><td>%s</td></tr>',
 						esc_html( print_r( $_condition, true ) ), // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
-						print_r( $the_query, true ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.PHP.DevelopmentFunctions.error_log_print_r
+						esc_html( print_r( $the_query, true ) ) // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
 					);
 					break;
 			}
@@ -340,7 +340,7 @@ class Debug_Ads implements Integration_Interface {
 			printf(
 				'<div style="margin-bottom: 20px; white-space: pre-wrap; font-family: monospace; width: 100%%; background: %s;">%s</div>',
 				Advanced_Ads_Visitor_Conditions::frontend_check( $_condition, $ad ) ? '#e9ffe9' : '#ffe9e9',
-				$content // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				wp_kses( $content, [ 'br' => [] ] )
 			);
 		}
 

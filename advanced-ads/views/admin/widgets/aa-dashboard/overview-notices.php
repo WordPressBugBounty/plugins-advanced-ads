@@ -9,6 +9,7 @@
 
 use AdvancedAds\Utilities\Data;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-widget-wrapper pt-4">
 	<?php if ( ! Advanced_Ads_Ad_Health_Notices::get_instance()->has_notices() ) : ?>

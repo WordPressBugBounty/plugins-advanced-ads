@@ -10,6 +10,7 @@
  * @var string $text    Notice text.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="notice notice-error advads-notice advads-admin-notice is-dismissible" data-notice="<?php echo esc_attr( $_notice ); ?>">
 	<p>

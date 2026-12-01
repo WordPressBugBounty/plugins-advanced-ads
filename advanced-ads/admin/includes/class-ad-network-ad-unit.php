@@ -7,6 +7,8 @@
  * @since   1.x.x
  */
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class Advanced_Ads_Ad_Network_Ad_Unit
  */

@@ -7,6 +7,8 @@
  * @author  Advanced Ads <info@wpadvancedads.com>
  */
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class Advanced_Ads_AdSense_Report
  *
@@ -31,7 +33,7 @@ class Advanced_Ads_AdSense_Report {
 	/**
 	 * Object representing the current report data.
 	 *
-	 * @var AdSense_Report_Data
+	 * @var Advanced_Ads_AdSense_Report_Data
 	 */
 	private $data_object;
 
@@ -60,7 +62,7 @@ class Advanced_Ads_AdSense_Report {
 		}
 
 		$this->filter      = $filter;
-		$this->data_object = AdSense_Report_Data::get_data_from_options( $type );
+		$this->data_object = Advanced_Ads_AdSense_Report_Data::get_data_from_options( $type );
 	}
 
 	/**
@@ -125,7 +127,7 @@ class Advanced_Ads_AdSense_Report {
 	/**
 	 * Returns the report data object.
 	 *
-	 * @return AdSense_Report_Data
+	 * @return Advanced_Ads_AdSense_Report_Data
 	 */
 	public function get_data() {
 		return $this->data_object;

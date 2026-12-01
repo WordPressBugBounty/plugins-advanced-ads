@@ -3,6 +3,8 @@
 use AdvancedAds\Abstracts\Ad;
 use AdvancedAds\Framework\Utilities\Params;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Display Conditions under which to (not) show an ad
  *
@@ -307,7 +309,7 @@ class Advanced_Ads_Display_Conditions {
 		asort( $pro_conditions );
 
 		// the action to call using AJAX.
-		$action            = 'load_display_conditions_metabox';
+		$action            = 'advads_load_display_conditions_metabox';
 		$connector_default = 'or';
 
 		$empty_options = ! is_array( $set_conditions ) || ! count( $set_conditions );
@@ -1369,7 +1371,7 @@ class Advanced_Ads_Display_Conditions {
 
 			$same_taxonomy = $tax && $next_tax && $next_key && $next_tax === $tax;
 			$and_connector = ! is_array( $next ) || ! isset( $next['connector'] ) || 'or' !== $next['connector'];
-			$is_operator   = is_array( $next ) && 'is' === $_condition['operator'] && 'is' === $next['operator'];
+			$is_operator   = is_array( $next ) && 'is' === ( $_condition['operator'] ?? 'is' ) && 'is' === ( $next['operator'] ?? 'is' );
 
 			if ( $same_taxonomy && $and_connector && $is_operator && $_condition['type'] !== $next['type'] ) {
 				$next['connector']                    = 'or';

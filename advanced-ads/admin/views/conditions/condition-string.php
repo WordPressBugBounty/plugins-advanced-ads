@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <input type="hidden" name="<?php echo esc_attr( $name ); ?>[type]" value="<?php echo esc_attr( $options['type'] ); ?>"/>
 <div class="advads-condition-line-wrap">
 	<?php include ADVADS_ABSPATH . 'admin/views/ad-conditions-string-operators.php'; ?>

@@ -8,6 +8,7 @@
 
 namespace AdvancedAds\Modules\AdSense;
 
+use AdvancedAds\Constants;
 use AdvancedAds\Enums\UTM;
 use AdvancedAds\Settings\Registry;
 use AdvancedAds\Utilities\Conditional;
@@ -29,7 +30,7 @@ class Settings {
 	public function register( Registry $registry ): void {
 		$registry->store->register(
 			'adsense',
-			ADVADS_SLUG . '-adsense',
+			Constants::OPTION_ADSENSE,
 			[
 				'adsense-id'         => '',
 				'page-level-enabled' => false,

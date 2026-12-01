@@ -7,6 +7,7 @@
 
 use AdvancedAds\Admin\Upsell;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <label class="label">AMP</label>
 <div id="advads-adsense-responsive-amp-inputs">

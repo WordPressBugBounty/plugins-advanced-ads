@@ -6,6 +6,8 @@
  * @author  Advanced Ads <info@wpadvancedads.com>
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $placement_types = wp_advads_get_placement_types();
 if ( empty( $placement_types ) ) {
 	return '';

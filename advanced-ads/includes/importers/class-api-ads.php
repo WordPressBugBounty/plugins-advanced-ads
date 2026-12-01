@@ -95,18 +95,29 @@ class Api_Ads extends Importer implements Interface_Importer {
 	 * @return WP_Error|string
 	 */
 	public function import() {
-		kses_remove_filters();
-		$this->fetch_created_slots();
-
-		// Final import create ads.
-		$ads = Helpers::get_ads_from_config();
-		$ads = $ads ? $this->normalize_ads( $ads ) : [];
-		if ( $ads ) {
-			$this->rollback_preview();
-			return $this->create_ads( $ads );
+		// Keep the PubGuru ad tags intact, but only for this import: restore KSES for the rest of the request.
+		$kses_was_active = false !== has_filter( 'content_save_pre', 'wp_filter_post_kses' );
+		if ( $kses_was_active ) {
+			kses_remove_filters();
 		}
 
-		return '';
+		try {
+			$this->fetch_created_slots();
+
+			// Final import create ads.
+			$ads = Helpers::get_ads_from_config();
+			$ads = $ads ? $this->normalize_ads( $ads ) : [];
+			if ( $ads ) {
+				$this->rollback_preview();
+				return $this->create_ads( $ads );
+			}
+
+			return '';
+		} finally {
+			if ( $kses_was_active ) {
+				kses_init_filters();
+			}
+		}
 	}
 
 	/**

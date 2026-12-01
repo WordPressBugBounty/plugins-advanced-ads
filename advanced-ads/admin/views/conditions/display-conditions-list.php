@@ -5,6 +5,9 @@
  * @package AdvancedAds
  */
 
+use AdvancedAds\Utilities\WordPress;
+
+defined( 'ABSPATH' ) || exit;
 ?>
 <table id="<?php echo esc_attr( $list_target ); ?>" class="advads-conditions-table">
 	<tbody>
@@ -57,7 +60,7 @@
 				<tr class="advads-conditions-connector advads-conditions-connector-<?php echo esc_attr( $connector ); ?>">
 					<td colspan="3">
 						<?php
-						echo Advanced_Ads_Display_Conditions::render_connector_option( $i, $connector, $form_name ); // phpcs:ignore
+						echo wp_kses( Advanced_Ads_Display_Conditions::render_connector_option( $i, $connector, $form_name ), WordPress::allowed_html( 'checkbox' ) );
 						if ( $show_or_force_warning || $show_is_not_or_warning ) {
 							?>
 							<p class="advads-notice-inline advads-error" style="display: block;">

@@ -27,7 +27,7 @@ class Utils {
 	 * @return string
 	 */
 	public static function get_adsense_data() {
-		$adsense_id = trim( wp_advads_get_setting( 'adsense-id' ) );
+		$adsense_id = trim( wp_advads_get_setting( 'adsense-id' ) ?? '' );
 		if ( ! $adsense_id ) {
 			return '';
 		}

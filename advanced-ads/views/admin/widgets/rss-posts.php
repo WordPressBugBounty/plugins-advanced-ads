@@ -7,6 +7,7 @@
  * @var list<array{link: string, title: array{rendered: string}}> $rss_posts RSS posts.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <?php if ( empty( $rss_posts ) || ! is_array( $rss_posts ) ) : ?>
 	<p>

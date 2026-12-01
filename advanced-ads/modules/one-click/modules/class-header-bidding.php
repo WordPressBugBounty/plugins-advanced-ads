@@ -25,8 +25,8 @@ class Header_Bidding implements Integration_Interface {
 	 * @return void
 	 */
 	public function hooks(): void {
-		add_filter( 'pubguru_page_script_tag', [ $this, 'remove_tags' ] );
-		add_filter( 'pubguru_current_page', [ $this, 'add_tags' ] );
+		add_filter( 'advanced-ads-pubguru-page-script-tag', [ $this, 'remove_tags' ] );
+		add_filter( 'advanced-ads-pubguru-current-page', [ $this, 'add_tags' ] );
 	}
 
 	/**
@@ -85,7 +85,7 @@ class Header_Bidding implements Integration_Interface {
 			$script[] = '<script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" async></script>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript
 			$script[] = '<script type="text/javascript">window.googletag=window.googletag||{};window.googletag.cmd=window.googletag.cmd||[];';
 			$script[] = 'window.googletag.cmd.push(function(){window.__onpageGptEmbed=(new Date()).getTime()})</script>';
-			$script[] = sprintf( '<script src="//c.pubguru.net/%s" async> </script>', $name ); // phpcs:ignore
+			$script[] = sprintf( '<script src="//c.pubguru.net/%s" async> </script>', esc_attr( rawurlencode( $name ) ) ); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript
 
 			if ( Options::module( 'traffic_cop' ) && Helpers::has_traffic_cop() ) {
 				$script[] = '<script>window.pg = window.pg || {};window.pg.atq = window.pg.atq || [];</script>';

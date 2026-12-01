@@ -103,7 +103,7 @@ class Boot implements Bootable_Interface {
 
 		$folder_name = wp_advads_get_setting( 'folder_name', 'adblocker' );
 
-		if ( ! $folder_name || ! $wp_filesystem || ! preg_match( '/^[A-Za-z0-9]+$/', $folder_name ) ) {
+		if ( ! $folder_name || ! $wp_filesystem || ! preg_match( '/^' . preg_quote( Builder::FOLDER_PREFIX, '/' ) . '[A-Za-z0-9]+$/', $folder_name ) ) {
 			return;
 		}
 

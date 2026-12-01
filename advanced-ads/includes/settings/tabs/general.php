@@ -180,7 +180,7 @@ if ( ! defined( 'AAP_VERSION' ) ) {
 				'store'             => 'pro',
 				'key'               => 'general.disable-by-post-types',
 				'locked'            => true,
-				'lock_message'      => __( 'Post type targeting is a Pro feature.', 'advanced-ads' ),
+				'lock_message'      => __( 'Disabling ads for whole post types from one setting is part of Advanced Ads Pro.', 'advanced-ads' ),
 				'upgrade_url'       => 'https://wpadvancedads.com/add-ons/advanced-ads-pro/?utm_source=advanced-ads&utm_medium=link&utm_campaign=settings-disable-post-types',
 				'sanitize_callback' => $checkbox_grid_sanitize,
 				'value_callback'    => static fn( $raw ) => $checkbox_grid_map( $post_type_options, $raw ),

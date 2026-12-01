@@ -9,6 +9,7 @@
  * @param string $url target URL.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 
 <a class="advads-link advads-manual-link" href="<?php echo esc_url( $url ); ?>" target="_blank">

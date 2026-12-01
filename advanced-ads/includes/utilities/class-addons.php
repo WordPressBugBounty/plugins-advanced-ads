@@ -21,7 +21,7 @@ final class Addons {
 	 *
 	 * @var array<string, array{file: string, item_id: int, name: string, text_domain?: string, all_access?: bool}>
 	 */
-	private const ADDONS = [
+	public const ADDONS = [
 		'pro'        => [
 			'file'    => 'advanced-ads-pro/advanced-ads-pro.php',
 			'item_id' => 1742,
@@ -36,11 +36,6 @@ final class Addons {
 			'file'    => 'advanced-ads-gam/advanced-ads-gam.php',
 			'item_id' => 215545,
 			'name'    => 'Google Ad Manager Integration',
-		],
-		'geo'        => [
-			'file'    => 'advanced-ads-geo/advanced-ads-geo.php',
-			'item_id' => 8387,
-			'name'    => 'Geo Targeting',
 		],
 		'layer'      => [
 			'file'    => 'advanced-ads-layer/layer-ads.php',
@@ -77,15 +72,6 @@ final class Addons {
 	 * @var array<string, array<string, mixed>>|null
 	 */
 	private static $plugins = null;
-
-	/**
-	 * Canonical plugin bootstrap paths for paid add-ons.
-	 *
-	 * @return array<string, string> Short add-on id => plugins-relative bootstrap path.
-	 */
-	public static function plugin_files(): array {
-		return wp_list_pluck( self::ADDONS, 'file' );
-	}
 
 	/**
 	 * All known paid add-on short ids.
@@ -154,23 +140,6 @@ final class Addons {
 	}
 
 	/**
-	 * The add-on list the license screen works with.
-	 *
-	 * @return array<string, array{name: string, allAccess: bool}> Keyed by short add-on id.
-	 */
-	public static function license_screen_data(): array {
-		$data = [];
-		foreach ( self::ADDONS as $addon_id => $addon ) {
-			$data[ $addon_id ] = [
-				'name'      => self::product_name( $addon_id ),
-				'allAccess' => self::is_all_access_addon( $addon_id ),
-			];
-		}
-
-		return $data;
-	}
-
-	/**
 	 * Installed plugins from WordPress.
 	 *
 	 * @param bool $refresh When true, bust the plugins object cache first.
@@ -230,17 +199,6 @@ final class Addons {
 		}
 
 		return file_exists( WP_PLUGIN_DIR . '/' . $file ) ? $file : null;
-	}
-
-	/**
-	 * Whether a catalog add-on is present on disk.
-	 *
-	 * @param string $addon_id Short add-on id.
-	 *
-	 * @return bool
-	 */
-	public static function is_addon_on_disk( string $addon_id ): bool {
-		return null !== self::resolve_installed_plugin_file( $addon_id );
 	}
 
 	/**

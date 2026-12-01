@@ -49,17 +49,7 @@ class Page_Parser implements Integration_Interface {
 	 * @return void
 	 */
 	public function hooks(): void {
-		add_action( 'template_redirect', [ $this, 'start_buffer' ], -9999 );
-		add_action( 'wp_footer', [ $this, 'flush_page' ], 9999 );
-	}
-
-	/**
-	 * Start of buffer.
-	 *
-	 * @return void
-	 */
-	public function start_buffer() {
-		ob_start( [ $this, 'parse' ] );
+		add_filter( 'wp_template_enhancement_output_buffer', [ $this, 'parse' ] );
 	}
 
 	/**
@@ -72,26 +62,9 @@ class Page_Parser implements Integration_Interface {
 	public function parse( $buffer ): string {
 		$this->page = $buffer;
 		$this->loop_script_tags();
-		$this->page = apply_filters( 'pubguru_current_page', $this->page ); // phpcs:ignore
+		$this->page = apply_filters( 'advanced-ads-pubguru-current-page', $this->page ); // phpcs:ignore
 
 		return $this->page;
-	}
-
-	/**
-	 * Flush page after footer
-	 *
-	 * @return void
-	 */
-	public function flush_page() {
-		$buffer_status = ob_get_status();
-
-		if (
-			! empty( $buffer_status ) &&
-			1 === $buffer_status['type'] &&
-			get_class( $this ) . '::parse' === $buffer_status['name']
-		) {
-			ob_end_flush();
-		}
 	}
 
 	/**
@@ -101,7 +74,7 @@ class Page_Parser implements Integration_Interface {
 	 */
 	public function loop_script_tags() {
 		// Early bail!!
-		if ( ! has_filter( 'pubguru_page_script_tag' ) ) {
+		if ( ! has_filter( 'advanced-ads-pubguru-page-script-tag' ) ) {
 			return;
 		}
 
@@ -109,7 +82,7 @@ class Page_Parser implements Integration_Interface {
 
 		foreach ( $scripts as $script ) {
 			$find    = $script;
-			$replace = apply_filters( 'pubguru_page_script_tag', $script );
+			$replace = apply_filters( 'advanced-ads-pubguru-page-script-tag', $script );
 			if ( false !== $replace ) {
 				$this->page = str_replace( $find, $replace, $this->page );
 			}

@@ -45,14 +45,13 @@ class Module {
 	public function __construct( array $args ) {
 		$module_id = $args['id'] ?? '(no id)';
 
-		// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- developer-facing, not user-facing/translated, same as Settings\Group::field().
 		foreach ( self::REQUIRED as $key ) {
 			if ( ! array_key_exists( $key, $args ) ) {
 				throw new RuntimeException(
 					sprintf(
 						'Module "%s" is missing the required "%s" key.',
-						$module_id,
-						$key
+						esc_html( $module_id ),
+						esc_html( $key )
 					)
 				);
 			}
@@ -62,11 +61,10 @@ class Module {
 			throw new RuntimeException(
 				sprintf(
 					'Module "%s" is not upgradeable, so it must declare an "entry" boot class.',
-					$module_id
+					esc_html( $module_id )
 				)
 			);
 		}
-		// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 		$this->args = $args;
 	}

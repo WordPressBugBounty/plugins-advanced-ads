@@ -1,6 +1,6 @@
 <?php
 /**
- * License expiry crons via Action Scheduler.
+ * Daily license sync via Action Scheduler.
  *
  * @package AdvancedAds
  */
@@ -10,28 +10,28 @@ namespace AdvancedAds\Crons;
 use AdvancedAds\Constants;
 use AdvancedAds\Framework\Interfaces\Integration_Interface;
 use AdvancedAds\License\License;
-use AdvancedAds\License\License_Utils;
+use AdvancedAds\License\Store;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Schedules and runs license expiry crons.
+ * Refreshes the stored licenses from the shop once a day, so status and expiry stay current without a manual sync.
  */
 class Licenses implements Integration_Interface {
 
 	/**
-	 * Register Action Scheduler callbacks for license expiry cron hooks.
+	 * Register hooks.
 	 *
 	 * @return void
 	 */
 	public function hooks(): void {
-		foreach ( array_keys( Constants::LICENSE_EXPIRY_CRONS ) as $hook ) {
-			add_action( $hook, [ $this, 'run_license_expiry' ], 10, 1 );
-		}
+		add_action( Constants::CRON_JOB_LICENSE_VALIDATE, [ $this, 'sync' ] );
+		add_action( 'add_option_' . Store::OPTION_NAME, [ self::class, 'schedule_job' ], 10, 0 );
+		add_action( 'update_option_' . Store::OPTION_NAME, [ self::class, 'schedule_job' ], 10, 0 );
 	}
 
 	/**
-	 * Unschedule all license validate and expiry actions (plugin deactivation).
+	 * Unschedule the daily sync (plugin deactivation).
 	 *
 	 * @return void
 	 */
@@ -41,91 +41,50 @@ class Licenses implements Integration_Interface {
 		}
 
 		as_unschedule_all_actions( Constants::CRON_JOB_LICENSE_VALIDATE, [], Constants::CRON_GROUP_ADVANCED_ADS );
-
-		foreach ( array_keys( Constants::LICENSE_EXPIRY_CRONS ) as $hook ) {
-			as_unschedule_all_actions( $hook, null, Constants::CRON_GROUP_ADVANCED_ADS );
-		}
 	}
 
 	/**
-	 * Schedule one-time expiry actions for each stored license key — creates up to three pending jobs per license (one month, ten days, grace) when their scheduled run times are still in the future. Existing jobs for the same hook, key, and group are replaced.
-	 *
-	 * @param array<int, array<string, mixed>> $rich Rich license list; loads from storage when empty.
+	 * Schedule the daily sync once licenses are stored; runs whenever the stored list is written.
 	 *
 	 * @return void
 	 */
-	public static function schedule_license_expiry( array $rich = [] ): void {
-		if ( ! function_exists( 'as_schedule_single_action' ) || ! function_exists( 'as_unschedule_all_actions' ) ) {
+	public static function schedule_job(): void {
+		if ( ! function_exists( 'as_has_scheduled_action' ) ) {
 			return;
 		}
 
-		if ( [] === $rich ) {
-			if ( ! License::has_stored_licenses() ) {
-				return;
-			}
-			$rich = License::get_licenses();
+		if ( [] === License::get_instance()->get_licenses() ) {
+			self::unschedule_all();
+			return;
 		}
 
-		$now = time();
-
-		foreach ( License::normalize_list( $rich ) as $row ) {
-			$key = trim( (string) ( $row['licenseKey'] ?? '' ) );
-			if ( '' === $key ) {
-				continue;
-			}
-
-			$ts   = License_Utils::license_expiry_timestamps( $row );
-			$args = [ $key ];
-
-			foreach ( Constants::LICENSE_EXPIRY_CRONS as $hook => $level ) {
-				as_unschedule_all_actions( $hook, $args, Constants::CRON_GROUP_ADVANCED_ADS );
-				$t = $ts[ $level ] ?? 0;
-				if ( $t > $now ) {
-					as_schedule_single_action( $t, $hook, $args, Constants::CRON_GROUP_ADVANCED_ADS );
-				}
-			}
+		if ( as_has_scheduled_action( Constants::CRON_JOB_LICENSE_VALIDATE, [], Constants::CRON_GROUP_ADVANCED_ADS ) ) {
+			return;
 		}
+
+		as_schedule_recurring_action(
+			time() + DAY_IN_SECONDS,
+			DAY_IN_SECONDS,
+			Constants::CRON_JOB_LICENSE_VALIDATE,
+			[],
+			Constants::CRON_GROUP_ADVANCED_ADS,
+			true
+		);
 	}
 
 	/**
-	 * Run a scheduled license expiry action for one license key — refreshes the license from the shop, then either sets an admin notice flag (one month / ten days) or syncs local expiry state after the grace period.
+	 * Cron callback: refresh the stored licenses, or stop once none are left (e.g. after a disconnect).
 	 *
-	 * @param string $license_key License key (Action Scheduler passes indexed args).
+	 * A failed sync writes nothing, so the next run simply tries again.
 	 *
 	 * @return void
 	 */
-	public function run_license_expiry( string $license_key ): void {
-		$key   = trim( $license_key );
-		$level = Constants::LICENSE_EXPIRY_CRONS[ current_action() ] ?? null;
-
-		if ( '' === $key || null === $level ) {
+	public function sync(): void {
+		if ( [] === License::get_instance()->get_licenses() ) {
+			self::unschedule_all();
 			return;
 		}
 
-		$rich = License::get_licenses();
-		if ( null === License_Utils::get_rich_license_row_by_key( $rich, $key ) ) {
-			return;
-		}
-
-		$rich = License::sync_persisted_license_from_shop( $key );
-		$row  = License_Utils::get_rich_license_row_by_key( $rich, $key );
-		if ( null === $row ) {
-			return;
-		}
-
-		if ( 'grace' === $level ) {
-			if ( ! License_Utils::license_expiry_is_future( $row ) ) {
-				License::sync_local_expiry( $rich, $key );
-			}
-
-			return;
-		}
-
-		if (
-			License_Utils::license_expiry_is_future( $row )
-			&& License_Utils::is_license_expiring_soon( $row )
-		) {
-			License_Utils::update_expiry_notices( $key, $level );
-		}
+		License::get_instance()->sync();
 	}
 }

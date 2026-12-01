@@ -56,7 +56,16 @@ class Detector implements Integration_Interface {
 			return false;
 		}
 
-		return $wp_filesystem->exists( ABSPATH . '/' . $file );
+		return $wp_filesystem->exists( $this->site_root() . $file );
+	}
+
+	/**
+	 * Whether a backed-up ads.txt exists.
+	 *
+	 * @return bool
+	 */
+	public function has_backup(): bool {
+		return '' !== $this->existing_backup();
 	}
 
 	/**
@@ -65,9 +74,13 @@ class Detector implements Integration_Interface {
 	 * @return bool
 	 */
 	public function backup_file(): bool {
-		$source      = ABSPATH . '/ads.txt';
-		$destination = $source . '.bak';
-		return $this->move_file( $source, $destination );
+		$destination = $this->backup_path();
+
+		if ( ! wp_mkdir_p( dirname( $destination ) ) ) {
+			return false;
+		}
+
+		return $this->move_file( $this->site_root() . 'ads.txt', $destination );
 	}
 
 	/**
@@ -76,9 +89,54 @@ class Detector implements Integration_Interface {
 	 * @return bool
 	 */
 	public function revert_file(): bool {
-		$source      = ABSPATH . '/ads.txt.bak';
-		$destination = ABSPATH . 'ads.txt';
-		return $this->move_file( $source, $destination );
+		$source = $this->existing_backup();
+
+		return '' !== $source && $this->move_file( $source, $this->site_root() . 'ads.txt' );
+	}
+
+	/**
+	 * Document root for ads.txt (home URL root), not WordPress ABSPATH — subdirectory installs differ.
+	 *
+	 * @return string Trailing-slashed absolute path.
+	 */
+	private function site_root(): string {
+		if ( ! function_exists( 'get_home_path' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+
+		$home = get_home_path();
+		$root = ( is_string( $home ) && '' !== $home ) ? $home : ABSPATH;
+
+		return trailingslashit( $root );
+	}
+
+	/**
+	 * Backup location: a plugin folder under uploads, not the site root.
+	 *
+	 * @return string
+	 */
+	private function backup_path(): string {
+		return trailingslashit( wp_upload_dir()['basedir'] ) . 'advanced-ads/ads.txt.bak';
+	}
+
+	/**
+	 * Path of the backup to restore, or '' if there is none — also finds a backup older versions left in the site root.
+	 *
+	 * @return string
+	 */
+	private function existing_backup(): string {
+		$wp_filesystem = $this->get_filesystem();
+		if ( null === $wp_filesystem ) {
+			return '';
+		}
+
+		foreach ( [ $this->backup_path(), $this->site_root() . 'ads.txt.bak', ABSPATH . 'ads.txt.bak' ] as $path ) {
+			if ( $wp_filesystem->exists( $path ) ) {
+				return $path;
+			}
+		}
+
+		return '';
 	}
 
 	/**
@@ -93,7 +151,7 @@ class Detector implements Integration_Interface {
 				<strong><?php esc_html_e( 'File alert!', 'advanced-ads' ); ?></strong> <?php esc_html_e( 'Physical ads.txt found. In order to use PubGuru service you need to delete it or back it up.', 'advanced-ads' ); ?>
 			</div>
 
-			<button class="!ml-auto button button-primary js-btn-backup-adstxt" data-text="<?php esc_attr_e( 'Backup the File', 'advanced-ads' ); ?>" data-loading="<?php esc_attr_e( 'Backing Up', 'advanced-ads' ); ?>" data-done="<?php esc_attr_e( 'Backed Up', 'advanced-ads' ); ?>" data-security="<?php echo wp_create_nonce( 'pubguru_oneclick_security' ); // phpcs:ignore ?>">
+			<button class="!ml-auto button button-primary js-btn-backup-adstxt" data-text="<?php esc_attr_e( 'Backup the File', 'advanced-ads' ); ?>" data-loading="<?php esc_attr_e( 'Backing Up', 'advanced-ads' ); ?>" data-done="<?php esc_attr_e( 'Backed Up', 'advanced-ads' ); ?>" data-security="<?php echo esc_attr( wp_create_nonce( 'pubguru_oneclick_security' ) ); ?>">
 				<?php esc_html_e( 'Backup the File', 'advanced-ads' ); ?>
 			</button>
 		</div>

@@ -60,6 +60,13 @@ class Builder {
 	private const BLOCKED_NAME_TOKENS = [ 'ad', 'banner', 'click', 'pop', 'track', 'pixel', 'sponsor', 'gpt', 'prebid', 'pub' ];
 
 	/**
+	 * Prefix that marks the uploads folder as this plugin's, without a token ad blockers match.
+	 *
+	 * @var string
+	 */
+	public const FOLDER_PREFIX = 'aa-';
+
+	/**
 	 * Rebuild (or incrementally update) the disguised asset folder end-to-end:
 	 * decides the folder name, copies the assets, deletes the old folder on a
 	 * rename, then persists folder_name and lookup_table together in a single
@@ -81,8 +88,11 @@ class Builder {
 	public function build( bool $rename = false ) {
 		$old_folder_name = wp_advads_get_setting( 'folder_name', 'adblocker' ) ?? '';
 		$lookup_table    = wp_advads_get_setting( 'lookup_table', 'adblocker' ) ?? [];
-		$rename          = $rename || ! $this->is_safe_folder_name( (string) $old_folder_name ) || $this->is_blockable_name( (string) $old_folder_name );
-		$folder_name     = $rename ? $this->generate_name() : $old_folder_name;
+		$rename          = $rename
+			|| ! $this->is_safe_folder_name( (string) $old_folder_name )
+			|| ! str_starts_with( (string) $old_folder_name, self::FOLDER_PREFIX )
+			|| $this->is_blockable_name( (string) $old_folder_name );
+		$folder_name     = $rename ? self::FOLDER_PREFIX . $this->generate_name() : $old_folder_name;
 
 		if ( $rename ) {
 			$lookup_table = [];
@@ -135,14 +145,25 @@ class Builder {
 	}
 
 	/**
-	 * Whether $folder_name is a single alphanumeric path segment — never `../` or slashes.
+	 * Whether $folder_name is one `aa-` prefixed alphanumeric path segment — never `../`, slashes, or an unrelated uploads folder such as `2024`.
 	 *
 	 * @param string $folder_name Candidate folder name under uploads.
 	 *
 	 * @return bool
 	 */
 	private function is_safe_folder_name( string $folder_name ): bool {
-		return 1 === preg_match( '/^[A-Za-z0-9]+$/', $folder_name );
+		return 1 === preg_match( '/^' . preg_quote( self::FOLDER_PREFIX, '/' ) . '[A-Za-z0-9]+$/', $folder_name );
+	}
+
+	/**
+	 * Path of a plugin file relative to the plugins directory, with a leading slash — the lookup_table key.
+	 *
+	 * @param string $file Absolute file path.
+	 *
+	 * @return string
+	 */
+	private function relative_path( string $file ): string {
+		return str_replace( dirname( ADVADS_ABSPATH ), '', $file );
 	}
 
 	/**
@@ -176,7 +197,7 @@ class Builder {
 	 */
 	public function discover_assets( ?array $plugin_dirs = null ): array {
 		if ( ! isset( $plugin_dirs ) ) {
-			$glob_result = glob( trailingslashit( WP_PLUGIN_DIR ) . 'advanced-ads*', GLOB_ONLYDIR );
+			$glob_result = glob( trailingslashit( dirname( ADVADS_ABSPATH ) ) . 'advanced-ads*', GLOB_ONLYDIR );
 			$plugin_dirs = $glob_result ? $glob_result : [];
 		}
 
@@ -265,7 +286,7 @@ class Builder {
 		}
 
 		foreach ( $assets as $file => $mtime ) {
-			$relative     = str_replace( WP_PLUGIN_DIR, '', $file );
+			$relative     = $this->relative_path( $file );
 			$new_relative = $this->rename_path( $relative, $renamed );
 			$new_absolute = trailingslashit( $destination ) . $new_relative;
 
@@ -326,7 +347,7 @@ class Builder {
 	 * segment already has one, generating and recording a new one
 	 * otherwise. A segment in UNRENAMED is left as-is.
 	 *
-	 * @param string                $relative Original path, relative to WP_PLUGIN_DIR.
+	 * @param string                $relative Original path, relative to the plugins directory.
 	 * @param array<string, string> $renamed  Original segment => random replacement, updated in place.
 	 *
 	 * @return string
@@ -389,7 +410,7 @@ class Builder {
 		$changed     = [];
 
 		foreach ( $current as $file => $mtime ) {
-			$relative = str_replace( WP_PLUGIN_DIR, '', $file );
+			$relative = $this->relative_path( $file );
 			$entry    = $lookup_table[ $relative ] ?? null;
 
 			if ( ! $entry || $entry['mtime'] !== $mtime || ! file_exists( $destination . $entry['path'] ) ) {
@@ -417,7 +438,7 @@ class Builder {
 
 		$alive = [];
 		foreach ( array_keys( $current ) as $file ) {
-			$alive[ str_replace( WP_PLUGIN_DIR, '', $file ) ] = true;
+			$alive[ $this->relative_path( $file ) ] = true;
 		}
 
 		$destination = trailingslashit( wp_upload_dir()['basedir'] ) . trailingslashit( $folder_name );

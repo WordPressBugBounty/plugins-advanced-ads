@@ -9,6 +9,8 @@
 
 use AdvancedAds\Constants;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Save group ids into ad options.
  *

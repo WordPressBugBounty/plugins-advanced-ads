@@ -6,6 +6,8 @@
  * @package AdvancedAds
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $is_account_connected = $network->is_account_connected();
 ?>
 <p>

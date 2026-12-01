@@ -19,6 +19,9 @@ use AdvancedAds\Utilities\WordPress;
  * Advanced_Ads_Checks – for the various checks
  * list of notification texts in admin/includes/ad-health-notices.php
  */
+
+defined( 'ABSPATH' ) || exit;
+
 class Advanced_Ads_Ad_Health_Notices {
 
 	/**
@@ -192,14 +195,12 @@ class Advanced_Ads_Ad_Health_Notices {
 		}
 
 		// unignore notices if `show-hidden=true` is set in the URL.
-		$nonce = Params::get( 'advads_nonce' );
-		if (
-			$nonce && wp_verify_nonce( wp_unslash( $nonce ), 'advanced-ads-show-hidden-notices' )
-			&& true === Params::get( 'advads-show-hidden-notices', false, FILTER_VALIDATE_BOOLEAN )
-		) {
-			$this->unignore();
-			// remove the argument from the URL.
-			add_filter( 'removable_query_args', [ $this, 'remove_query_vars_after_notice_update' ] );
+		if ( true === Params::get( 'advads-show-hidden-notices', false, FILTER_VALIDATE_BOOLEAN ) ) {
+			if ( wp_verify_nonce( sanitize_text_field( (string) Params::get( 'advads_nonce', '' ) ), 'advanced-ads-show-hidden-notices' ) ) {
+				$this->unignore();
+				// remove the argument from the URL.
+				add_filter( 'removable_query_args', [ $this, 'remove_query_vars_after_notice_update' ] );
+			}
 		}
 
 		// load hidden notices.
@@ -348,7 +349,7 @@ class Advanced_Ads_Ad_Health_Notices {
 
 		// save text, if given.
 		if ( ! empty( $atts['text'] ) ) {
-			$notices[ $notice_key ]['text'] = $atts['text'];
+			$notices[ $notice_key ]['text'] = wp_kses_post( $atts['text'] );
 		}
 
 		// attach link to ad, if given.
@@ -851,6 +852,6 @@ class Advanced_Ads_Ad_Health_Notices {
 			return '';
 		}
 
-		return '&nbsp;<a href="' . $link . '" target="_blank">' . __( 'Get help', 'advanced.ads' ) . '</a>';
+		return '&nbsp;<a href="' . $link . '" target="_blank">' . __( 'Get help', 'advanced-ads' ) . '</a>';
 	}
 }

@@ -38,7 +38,7 @@ class Workflow implements Integration_Interface {
 	 */
 	public function hooks(): void {
 		add_action( 'init', [ $this, 'flush_rewrite_rules' ], 999 );
-		add_filter( 'pubguru_module_status_changed', [ $this, 'module_status_changed' ], 10, 3 );
+		add_filter( 'advanced-ads-pubguru-module-status-changed', [ $this, 'module_status_changed' ], 10, 3 );
 
 		if ( false !== Options::pubguru_config() && ! is_admin() ) {
 			add_action( 'wp', [ $this, 'init' ] );
@@ -123,7 +123,7 @@ class Workflow implements Integration_Interface {
 				$data['action'] = esc_html__( 'Backup the File', 'advanced-ads' );
 			}
 
-			if ( ! $status && $detector->detect_files( 'ads.txt.bak' ) ) {
+			if ( ! $status && $detector->has_backup() ) {
 				$detector->revert_file();
 			}
 

@@ -12,10 +12,10 @@ namespace AdvancedAds\Admin;
 use Advanced_Ads_Display_Conditions;
 use AdvancedAds\Constants;
 use AdvancedAds\Framework\Interfaces\Integration_Interface;
+use AdvancedAds\License\Exchange_Handler;
 use AdvancedAds\License\License;
-use AdvancedAds\License\License_Shop_Client;
+use AdvancedAds\License\Shop_Client;
 use AdvancedAds\Modules\AdSense\Utils;
-use AdvancedAds\Utilities\Addons;
 use AdvancedAds\Utilities\Conditional;
 
 defined( 'ABSPATH' ) || exit;
@@ -41,20 +41,15 @@ class Assets implements Integration_Interface {
 	 * @return void
 	 */
 	public function enqueue_styles(): void {
-		$wp_screen = get_current_screen();
-
 		// Bail if we should bail.
 		if ( $this->should_bail() ) {
 			return;
 		}
 
-		// TODO: made them load conditionaly.
-		if ( 'dashboard' !== $wp_screen->id ) {
+		// Only Advanced Ads screens — admin.css/ui.css have unscoped rules that leak into core lists.
+		if ( Conditional::is_screen_advanced_ads() ) {
 			wp_advads()->registry->enqueue_style( 'ui' );
 			wp_advads()->registry->enqueue_style( 'admin' );
-		}
-
-		if ( Conditional::is_screen_advanced_ads() ) {
 			wp_advads()->registry->enqueue_style( 'notifications' );
 		}
 	}
@@ -67,32 +62,40 @@ class Assets implements Integration_Interface {
 	public function enqueue_scripts(): void {
 		global $post;
 
-		$screen = get_current_screen();
-		$this->enqueue_endpoints();
-		$this->enqueue_security();
-		$this->enqueue_site_info();
-		$this->enqueue_i18n();
+		$screen  = get_current_screen();
+		$is_ours = Conditional::is_screen_advanced_ads();
+
+		// The WP Dashboard widget reads endpoints and i18n; everything else is for our own screens.
+		if ( $is_ours || 'dashboard' === $screen->id ) {
+			$this->enqueue_endpoints();
+			$this->enqueue_i18n();
+		}
+
+		if ( $is_ours ) {
+			$this->enqueue_security();
+			$this->enqueue_site_info();
+		}
 
 		// Bail if we should bail.
 		if ( $this->should_bail() ) {
 			return;
 		}
 
-		// TODO: add conditional loading.
-		wp_advads()->registry->enqueue_script( 'admin-global' );
-		wp_advads()->registry->enqueue_script( 'commands' );
+		// The ad block (block editor, site editor, widgets) and the classic editor shortcode button read advadsglobal.
+		if ( $is_ours || in_array( $screen->base, [ 'post', 'site-editor', 'widgets' ], true ) ) {
+			wp_advads_json_add(
+				[
+					'ajax_nonce'           => wp_create_nonce( 'advanced-ads-admin-ajax-nonce' ),
+					'create_ad_url'        => esc_url( admin_url( 'post-new.php?post_type=advanced_ads' ) ),
+					'create_your_first_ad' => __( 'Create your first ad', 'advanced-ads' ),
+				],
+				'advadsglobal'
+			);
+		}
 
-		$params = [
-			'ajax_nonce'           => wp_create_nonce( 'advanced-ads-admin-ajax-nonce' ),
-			'create_ad_url'        => esc_url( admin_url( 'post-new.php?post_type=advanced_ads' ) ),
-			'create_your_first_ad' => __( 'Create your first ad', 'advanced-ads' ),
-		];
-		wp_advads_json_add( $params, 'advadsglobal' );
-
-		// TODO: remove later start using global data variable.
-		wp_advads_json_add( 'ajax_nonce', wp_create_nonce( 'advanced-ads-admin-ajax-nonce' ), 'advadsglobal' );
-
-		if ( Conditional::is_screen_advanced_ads() ) {
+		if ( $is_ours ) {
+			wp_advads()->registry->enqueue_script( 'admin-global' );
+			wp_advads()->registry->enqueue_script( 'commands' );
 			wp_advads()->registry->enqueue_script( 'admin' );
 			wp_advads()->registry->enqueue_script( 'conditions' );
 			wp_advads()->registry->enqueue_script( 'adblocker-image-data' );
@@ -173,7 +176,7 @@ class Assets implements Integration_Interface {
 			'phpVersion'         => phpversion(),
 			'wpVersion'          => get_bloginfo( 'version' ),
 			'proVersion'         => defined( 'AAP_VERSION' ),
-			'hasAnyValidLicense' => License::has_valid_license(),
+			'hasAnyValidLicense' => License::get_instance()->has_valid_license(),
 			'currentUserEmail'   => get_current_user_id() ? wp_get_current_user()->user_email : '',
 		];
 
@@ -192,14 +195,14 @@ class Assets implements Integration_Interface {
 			'assetsUrl'    => esc_url( ADVADS_BASE_URL ),
 			'dashboardUrl' => esc_url( admin_url( 'admin.php?page=advanced-ads' ) ),
 			'editAd'       => esc_url( admin_url( 'post.php?action=edit&post=' ) ),
+			'licenseNonce' => wp_create_nonce( Exchange_Handler::ACTION ),
 			'restUrl'      => esc_url_raw( rest_url() ),
 			'restNonce'    => wp_create_nonce( 'wp_rest' ),
-			'shopUrl'      => esc_url( License_Shop_Client::shop_base_url() ),
+			'shopUrl'      => esc_url( Shop_Client::base_url() ),
 			'siteUrl'      => esc_url( site_url() ),
 		];
 
 		wp_advads_json_add( 'endpoints', $endpoints );
-		wp_advads_json_add( 'addons', Addons::license_screen_data() );
 	}
 
 	/**
@@ -211,6 +214,7 @@ class Assets implements Integration_Interface {
 		$data = [
 			'btnCloseLabel'      => __( 'Close', 'advanced-ads' ),
 			'searchResultsLabel' => __( 'Showing search results for', 'advanced-ads' ),
+			'tutorialsFeedError' => __( 'Error: the Advanced Ads blog feed could not be downloaded.', 'advanced-ads' ),
 		];
 
 		wp_advads_json_add( 'i18n', $data );

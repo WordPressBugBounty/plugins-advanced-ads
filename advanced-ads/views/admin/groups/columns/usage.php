@@ -11,6 +11,7 @@
 
 use AdvancedAds\Abstracts\Group;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-usage">
 	<strong><?php esc_html_e( 'shortcode', 'advanced-ads' ); ?></strong>

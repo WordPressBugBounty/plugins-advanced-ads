@@ -49,7 +49,7 @@ class Peepso implements Integration_Interface {
 	public function placement_type( $types ): array {
 		if ( class_exists( 'PeepSoAdvancedAdsPlugin' ) ) {
 			$types['peepso_stream'] = [
-				'title'       => __( 'PeepSo Stream', 'peepso-advanced-ads' ),
+				'title'       => __( 'PeepSo Stream', 'advanced-ads' ),
 				'description' => __( 'Display this ad in PeepSo Stream', 'advanced-ads' ),
 				'image'       => ADVADS_BASE_URL . 'assets/img/placement-types/peepso-stream-placement.png',
 				'is_premium'  => false,
@@ -132,18 +132,18 @@ class Peepso implements Integration_Interface {
 
 		<!-- Avatar -->
 		<h1>
-			<?php esc_html_e( 'Avatar', 'peepso-advanced-ads' ); ?>
-			<button href="#" class="advads_avatar_upload button button-secondary" type="button" data-uploader-title="<?php esc_html_e( 'Insert File', 'peepso-advanced-ads' ); ?>" data-uploader-button-text="<?php esc_html_e( 'Insert', 'peepso-advanced-ads' ); ?>" onclick="return false;">
-				<?php esc_html_e( 'Change', 'peepso-advanced-ads' ); ?>
+			<?php esc_html_e( 'Avatar', 'advanced-ads' ); ?>
+			<button href="#" class="advads_avatar_upload button button-secondary" type="button" data-uploader-title="<?php esc_html_e( 'Insert File', 'advanced-ads' ); ?>" data-uploader-button-text="<?php esc_html_e( 'Insert', 'advanced-ads' ); ?>" onclick="return false;">
+				<?php esc_html_e( 'Change', 'advanced-ads' ); ?>
 			</button>
 		</h1>
 
 		<div class="description">
-			<?php esc_html_e( 'The uploaded image should be square and at least 128x128 pixels.', 'peepso-advanced-ads' ); ?>
+			<?php esc_html_e( 'The uploaded image should be square and at least 128x128 pixels.', 'advanced-ads' ); ?>
 		</div>
 
 		<div id="advads-avatar-preview">
-			<?php echo $this->object->image_tag( $avatar_id ); ?>
+			<?php echo wp_kses_post( $this->object->image_tag( $avatar_id ) ); ?>
 		</div>
 
 		<input type="hidden" name="advanced_ad[output][avatar_id]" value="<?php echo esc_attr( (string) $avatar_id ); ?>" id="advads-avatar-id"/>
@@ -154,27 +154,27 @@ class Peepso implements Integration_Interface {
 
 		<!-- Title Override -->
 		<h1>
-		<?php esc_html_e( 'Title override', 'peepso-advanced-ads' ); ?>
+		<?php esc_html_e( 'Title override', 'advanced-ads' ); ?>
 		</h1>
 		<div class="description">
-		<?php esc_html_e( 'Optional. If nothing is provided, the general ad title will be used.', 'peepso-advanced-ads' ); ?>
+		<?php esc_html_e( 'Optional. If nothing is provided, the general ad title will be used.', 'advanced-ads' ); ?>
 		</div>
 
 		<input type="text" size="64" maxlength="128" id="advanced_ad[output][title_override]" name="advanced_ad[output][title_override]" value="<?php echo esc_attr( $title_override ); ?>" />
 
 		<!-- Content -->
 		<h1>
-			<?php esc_html_e( 'Content', 'peepso-advanced-ads' ); ?>
+			<?php esc_html_e( 'Content', 'advanced-ads' ); ?>
 		</h1>
 
 		<div class="description">
 			<?php
-			$description = __( 'Supported HTML tags:', 'peepso-advanced-ads' ) . ' <pre style="display:inline-block;margin:0;">' . htmlspecialchars( \PeepSoAdvancedAdsAdTypePeepSo::get_allowed_html() ) . '</pre>';
+			$description = esc_html__( 'Supported HTML tags:', 'advanced-ads' ) . ' <pre style="display:inline-block;margin:0;">' . esc_html( \PeepSoAdvancedAdsAdTypePeepSo::get_allowed_html() ) . '</pre>';
 			if ( \PeepSo::get_option_new( 'advanced_ads_allow_all_tags' ) ) {
-				$description = __( 'All HTML tag enabled, proceed with extreme care', 'peepso-advanced-ads' );
+				$description = esc_html__( 'All HTML tag enabled, proceed with extreme care', 'advanced-ads' );
 			}
 
-			echo $description;
+			echo wp_kses( $description, [ 'pre' => [ 'style' => true ] ] );
 			?>
 		</div>
 
@@ -186,18 +186,18 @@ class Peepso implements Integration_Interface {
 
 		<!-- Image  -->
 		<h1>
-			<?php esc_html_e( 'Image', 'peepso-advanced-ads' ); ?>
-			<button href="#" class="advads_image_upload button button-secondary" type="button" data-uploader-title="<?php esc_html_e( 'Insert File', 'peepso-advanced-ads' ); ?>" data-uploader-button-text="<?php esc_html_e( 'Insert', 'peepso-advanced-ads' ); ?>" onclick="return false;">
-				<?php esc_html_e( 'Change', 'peepso-advanced-ads' ); ?>
+			<?php esc_html_e( 'Image', 'advanced-ads' ); ?>
+			<button href="#" class="advads_image_upload button button-secondary" type="button" data-uploader-title="<?php esc_html_e( 'Insert File', 'advanced-ads' ); ?>" data-uploader-button-text="<?php esc_html_e( 'Insert', 'advanced-ads' ); ?>" onclick="return false;">
+				<?php esc_html_e( 'Change', 'advanced-ads' ); ?>
 			</button>
 		</h1>
 
 		<div class="description">
-			<?php esc_html_e( 'Image will be displayed at full width of your Community stream (depending on theme, layout and screen size). For best results use an image at least 1000 pixels wide.', 'peepso-advanced-ads' ); ?>
+			<?php esc_html_e( 'Image will be displayed at full width of your Community stream (depending on theme, layout and screen size). For best results use an image at least 1000 pixels wide.', 'advanced-ads' ); ?>
 		</div>
 
 		<div id="advads-image-preview">
-			<?php echo $this->object->image_tag( $image_id ); ?>
+			<?php echo wp_kses_post( $this->object->image_tag( $image_id ) ); ?>
 		</div>
 
 		<input type="hidden" name="advanced_ad[output][image_id]" value="<?php echo esc_attr( (string) $image_id ); ?>" id="advads-image-id"/>
@@ -207,10 +207,10 @@ class Peepso implements Integration_Interface {
 		<hr>
 
 		<h1>
-		<?php esc_html_e( 'URL', 'peepso-advanced-ads' ); ?>
+		<?php esc_html_e( 'URL', 'advanced-ads' ); ?>
 		</h1>
 			<div class="description">
-			<?php esc_html_e( 'Clicking the image, avatar or title will open the link in a new window/tab. ', 'peepso-advanced-ads' ); ?>
+			<?php esc_html_e( 'Clicking the image, avatar or title will open the link in a new window/tab. ', 'advanced-ads' ); ?>
 		</div>
 
 		<input type="url" name="advanced_ad[url]" id="advads-url" value="<?php echo esc_url( $url ); ?>"/>

@@ -10,9 +10,10 @@
 
 use AdvancedAds\Framework\Utilities\Params;
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="notice notice-info advads-notice advads-admin-notice message is-dismissible" data-notice="<?php echo esc_attr( $_notice ); ?>">
-	<p><?php echo $text; // phpcs:ignore ?></p>
+	<p><?php echo wp_kses_post( $text ); ?></p>
 	<a href="
 	<?php
 	echo esc_url(

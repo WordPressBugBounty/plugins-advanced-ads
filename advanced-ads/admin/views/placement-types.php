@@ -5,6 +5,8 @@
  *
  * @var array<string, array<string, mixed>> $placement_types
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 <?php if ( is_array( $placement_types ) ) : ?>
 	<div class="advads-form-types advads-buttonset">

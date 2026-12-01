@@ -7,6 +7,8 @@
 
 use AdvancedAds\Modules\AdsTxt\Utils;
 
+defined( 'ABSPATH' ) || exit;
+
 $adsense_line = Utils::get_adsense_data(); ?>
 <p>
 	<span>

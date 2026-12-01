@@ -9,6 +9,7 @@
  * @var string $label value of the label option.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <label title="<?php esc_attr_e( 'default', 'advanced-ads' ); ?>">
 	<input type="radio" name="advads[placements][options][ad_label]" value="default" <?php checked( $label, 'default' ); ?>/>

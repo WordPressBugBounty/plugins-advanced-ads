@@ -10,6 +10,7 @@
  * @var string $placement     Placement with all options.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <input
 	type="text"

@@ -9,6 +9,8 @@
 
 use AdvancedAds\Constants;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Migrates groups and ads to link them together.
  *

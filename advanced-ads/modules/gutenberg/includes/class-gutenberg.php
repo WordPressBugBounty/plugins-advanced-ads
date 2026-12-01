@@ -6,6 +6,8 @@
  * @package Advanced_Ads
  */
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class Advanced_Ads_Gutenberg
  */

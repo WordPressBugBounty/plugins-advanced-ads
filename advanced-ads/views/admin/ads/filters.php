@@ -8,6 +8,8 @@
 use AdvancedAds\Framework\Utilities\Params;
 use AdvancedAds\Options;
 
+defined( 'ABSPATH' ) || exit;
+
 // TODO: refactor whole filter system.
 
 global $wp_query;
@@ -99,7 +101,7 @@ usort(
 <?php endif; ?>
 
 <!-- Display once -->
-<?php if ( defined( 'AAP_VERSION' ) && in_array( 'all_displayonce', $filters_to_show, true ) ) : ?>
+<?php if ( in_array( 'all_displayonce', $filters_to_show, true ) ) : ?>
 <select name="ad_displayonce">
 	<option value="">- <?php esc_html_e( 'Display Once', 'advanced-ads' ); ?> -</option>
 	<option <?php selected( $ad_displayonce, 'yes' ); ?> value="yes"><?php esc_html_e( 'Enabled', 'advanced-ads' ); ?></option>

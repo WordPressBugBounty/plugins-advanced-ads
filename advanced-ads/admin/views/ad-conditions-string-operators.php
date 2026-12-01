@@ -9,6 +9,7 @@
  * @var string $operator value of the $operator option.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <select name="<?php echo esc_attr( $name ); ?>[operator]">
 	<option value="contain" <?php selected( 'contain', $operator ); ?>><?php esc_attr_e( 'contains', 'advanced-ads' ); ?></option>

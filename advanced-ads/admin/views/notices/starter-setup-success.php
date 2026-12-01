@@ -9,6 +9,7 @@
  * @var string $last_post_link URL to the last created post.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="notice notice-success advads-admin-notice message">
 	<h2>

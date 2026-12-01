@@ -146,7 +146,7 @@ class Authors implements Integration_Interface {
 		}
 
 		$ad = wp_advads_get_ad( $post_id );
-		if ( $ad && ! $ad->is_type( 'plain' ) ) {
+		if ( $ad && ! $ad->is_type( [ 'plain', 'content' ] ) ) {
 			return $caps;
 		}
 

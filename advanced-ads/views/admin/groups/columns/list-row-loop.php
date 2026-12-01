@@ -12,6 +12,8 @@ use AdvancedAds\Constants;
 use AdvancedAds\Abstracts\Group;
 use AdvancedAds\Utilities\WordPress;
 
+defined( 'ABSPATH' ) || exit;
+
 $counter   = 1;
 $ad_count  = $group->get_ads_count();
 $weights   = $group->get_ad_weights();
@@ -39,7 +41,7 @@ $weight_sum = array_sum( $weights );
 		?>
 		<div style="<?php echo $counter > 3 ? 'display: none' : ''; ?>">
 			<div class="advads-ad-group-list-ad-title">
-				<?php echo $ad->get_ad_schedule_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php echo wp_kses_post( $ad->get_ad_schedule_html() ); ?>
 				<a href="<?php echo esc_url( get_edit_post_link( $ad->get_id() ) ); ?>"><?php echo esc_html( $ad->get_title() ); ?></a>
 			</div>
 			<?php

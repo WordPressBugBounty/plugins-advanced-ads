@@ -7,6 +7,7 @@
  * @since   1.48.0
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <br/>
 <div class="advads-pro-pitch postbox">

@@ -9,7 +9,7 @@ namespace AdvancedAds\Crons;
 
 use AdvancedAds\Constants;
 use AdvancedAds\Framework\Interfaces\Integration_Interface;
-use AdvancedAds\License\License_Shop_Client;
+use AdvancedAds\License\Shop_Client;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -104,10 +104,6 @@ class Data_Usage implements Integration_Interface {
 			return;
 		}
 
-		if ( ! defined( 'ADVADS_DEACTIVATION_FEEDBACK_TOKEN' ) ) {
-			define( 'ADVADS_DEACTIVATION_FEEDBACK_TOKEN', 'advads-dfb-7c4e9a2b8f1d6e0c3a5b9d2e4f8a1c6b' );
-		}
-
 		$token = (string) ADVADS_DEACTIVATION_FEEDBACK_TOKEN;
 		if ( '' === $token ) {
 			return;
@@ -118,14 +114,15 @@ class Data_Usage implements Integration_Interface {
 
 		$response = wp_remote_post(
 			$url,
-			License_Shop_Client::http_request_args(
+			Shop_Client::http_request_args(
 				[
-					'headers' => [
+					'headers'    => [
 						'Content-Type'     => 'application/json; charset=utf-8',
-						'user-agent'       => 'WordPress/' . get_bloginfo( 'version' ) . '; ' . get_bloginfo( 'url' ),
 						self::TOKEN_HEADER => $token,
 					],
-					'body'    => wp_json_encode( $payload ),
+					// No site URL here, so "Anonymize" is not undone by the header.
+					'user-agent' => 'WordPress/' . get_bloginfo( 'version' ),
+					'body'       => wp_json_encode( $payload ),
 				]
 			)
 		);
@@ -146,7 +143,7 @@ class Data_Usage implements Integration_Interface {
 	 * @return string
 	 */
 	private static function endpoint(): string {
-		return License_Shop_Client::shop_base_url() . '/wp-json/advanced-ads/v1/usage';
+		return Shop_Client::base_url() . '/wp-json/advanced-ads/v1/usage';
 	}
 
 	/**
@@ -157,7 +154,8 @@ class Data_Usage implements Integration_Interface {
 	 */
 	private static function build_payload( array $prefs ): array {
 		$anonymize = ! empty( $prefs['anonymize'] );
-		$site      = home_url( '/' );
+		// Stable per site, but cannot be turned back into the domain.
+		$site = $anonymize ? hash( 'sha256', home_url( '/' ) . wp_salt() ) : home_url( '/' );
 
 		$ads = wp_count_posts( Constants::POST_TYPE_AD );
 		$plc = wp_count_posts( Constants::POST_TYPE_PLACEMENT );
@@ -187,10 +185,6 @@ class Data_Usage implements Integration_Interface {
 		}
 
 		if ( ! empty( $prefs['inclPlugins'] ) ) {
-			if ( ! function_exists( 'get_plugins' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/plugin.php';
-			}
-
 			$payload['plugins'] = array_values( (array) get_option( 'active_plugins', [] ) );
 			$payload['theme']   = get_stylesheet();
 		}

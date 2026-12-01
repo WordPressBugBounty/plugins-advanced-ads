@@ -9,6 +9,7 @@
  * @var string $viewability Selected ad viewability by which posts are filtered.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <select name="ad-viewability">
 	<option value="">
@@ -17,13 +18,7 @@
 	<option value="disable_ads" <?php selected( 'disable_ads', $viewability ); ?>>
 		<?php esc_html_e( 'All ads disabled', 'advanced-ads' ); ?>
 	</option>
-	<option
-		value="disable_the_content"
-		<?php selected( 'disable_the_content', $viewability ); ?>
-		<?php disabled( defined( 'AAP_VERSION' ), false ); ?>>
-		<?php
-			esc_html_e( 'Ads in content disabled', 'advanced-ads' );
-			echo ! defined( 'AAP_VERSION' ) ? ' (Pro)' : '';
-		?>
+	<option value="disable_the_content" <?php selected( 'disable_the_content', $viewability ); ?>>
+		<?php esc_html_e( 'Ads in content disabled', 'advanced-ads' ); ?>
 	</option>
 </select>

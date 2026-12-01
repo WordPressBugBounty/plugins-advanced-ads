@@ -9,6 +9,7 @@
  * @var string $description ad description.
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="advads-ad-list-description">
 	<?php echo esc_html( $description ); ?>

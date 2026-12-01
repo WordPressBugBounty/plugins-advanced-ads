@@ -427,7 +427,11 @@ class Group extends Data implements Entity_Interface {
 			// Add custom wrapper attributes from placement.
 			if ( isset( $ad_args['output']['wrapper_attrs'] ) && is_array( $ad_args['output']['wrapper_attrs'] ) ) {
 				foreach ( $ad_args['output']['wrapper_attrs'] as $key => $value ) {
-					$attrs[ sanitize_key( $key ) ] = $value;
+					$key = sanitize_key( $key );
+					// The args can come from the public ad-select request, so never let them add event handlers.
+					if ( 0 !== strpos( $key, 'on' ) ) {
+						$attrs[ $key ] = $value;
+					}
 				}
 			}
 
